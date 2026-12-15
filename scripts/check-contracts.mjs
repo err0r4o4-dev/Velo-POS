@@ -12,15 +12,15 @@ assert.ok(
   ),
   'Employee and role management must not be part of the active route inventory',
 );
-const expected = [8, 3, 9, 6, 9, 11, 7, 8, 5, 5, 4, 6, 7, 2, 9, 4, 8, 5];
+const expected = [8, 3, 11, 6, 9, 11, 7, 8, 5, 5, 4, 6, 7, 2, 9, 4, 8, 5];
 assert.equal(modules.length, 18);
 assert.deepEqual(
   modules.map((item) => item.routes.length),
   expected,
 );
 const routes = modules.flatMap((item) => item.routes);
-assert.equal(routes.length, 116);
-assert.equal(new Set(routes).size, 116);
+assert.equal(routes.length, 118);
+assert.equal(new Set(routes).size, 118);
 for (const route of [
   '/restaurant/recipes',
   '/restaurant/quick-stock',
@@ -226,7 +226,17 @@ const restaurantPaths = [
   '/setup/payments/stripe/refresh',
   '/setup/orders',
   '/setup/complete',
+  '/profile',
+  '/services',
+  '/payments',
 ].map((path) => '/api/v1/organizations/{id}/restaurant' + path);
+// Image and live-tracking endpoints have their own response sets, so they are
+// listed in the inventory without the storefront/catalog group rules below.
+const mediaAndTrackingPaths = [
+  '/api/v1/organizations/{id}/products/{productId}/image',
+  '/api/v1/storefronts/{slug}/products/{variantId}/image',
+  '/api/v1/storefronts/{slug}/track/watch',
+];
 
 const storefrontPaths = [
   '/api/v1/storefronts',
@@ -446,6 +456,7 @@ assert.deepEqual(
     ...qualityPaths,
     ...storefrontPaths,
     ...restaurantPaths,
+    ...mediaAndTrackingPaths,
     ...sandboxPaths,
     '/api/v1/auth/forgot-password',
     '/api/v1/auth/google/callback',
@@ -851,10 +862,19 @@ assert.equal(
 );
 const availabilitySettings =
   api.components.schemas.RestaurantAvailabilitySettings;
+// The mode flags are optional: the API defaults them to false on input and
+// omits them from responses when false. Every other field stays required.
+const optionalAvailabilityFlags = ['manual_mode', 'managed_hours'];
 assert.deepEqual(
   availabilitySettings.required,
-  Object.keys(availabilitySettings.properties),
+  Object.keys(availabilitySettings.properties).filter(
+    (name) => !optionalAvailabilityFlags.includes(name),
+  ),
 );
+for (const name of optionalAvailabilityFlags) {
+  assert.equal(availabilitySettings.properties[name].type, 'boolean');
+  assert.equal(availabilitySettings.properties[name].default, false);
+}
 assert.deepEqual(restaurantQueue.security, [{ sessionCookie: [] }]);
 assert.match(restaurantQueue.description, /durable queue numbers/i);
 assert.doesNotMatch(restaurantQueue.description, /no daily queue allocation/i);
@@ -1334,5 +1354,5 @@ for (const name of ['product_id', 'variant_id', 'category_id']) {
   assert.equal(restaurantMenuItem.properties[name].format, 'uuid');
 }
 console.log(
-  'PASS: 18 modules, 116 unique documented routes, owner-only access, Stripe sandbox/storefront/POS contracts and service health wiring',
+  'PASS: 18 modules, 118 unique documented routes, owner-only access, Stripe sandbox/storefront/POS contracts and service health wiring',
 );

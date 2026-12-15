@@ -33,7 +33,9 @@ it('shows operational help without links to removed previews', () => {
     }),
   ).toBeVisible();
   expect(
-    screen.getByText(/you need POS access and an open shift/),
+    screen.getByText(
+      /Update the status when preparation starts and when the food is ready/,
+    ),
   ).toBeVisible();
   expect(document.querySelectorAll('a[href^="/preview/"]')).toHaveLength(0);
   expect(screen.queryByText(/preview/i)).not.toBeInTheDocument();

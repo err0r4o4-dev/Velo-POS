@@ -405,13 +405,10 @@ function LandingPopular({
 
 function RecommendedShops() {
   const { t } = useLanguage();
-  const { state } = useAuth();
   const scope = useInterestScope();
-  const isAuthenticated = state.status === 'authenticated';
-  const sectionTitle = isAuthenticated
-    ? t('landing.recommendedTitle')
-    : t('landing.recommendedTitle');
-  const directory = useShopDirectory(!isAuthenticated);
+  const sectionTitle = t('landing.recommendedTitle');
+  // Signed-in customers see the same public recommendations as guests.
+  const directory = useShopDirectory();
   // Directory favorites have a separate key from the product favorites of any shop.
   const saved = useShopFavorites(':directory');
   const shops = [...(directory.data ?? [])]

@@ -29,7 +29,6 @@ export function safeReturnTo(
   if (!value || value.length > 2048) return fallback;
   if (accountRoutes.has(value)) return value;
   const [pathname, query] = value.split('#', 1)[0].split('?', 2);
-  if (!publicRoutes.test(pathname)) return fallback;
   if (pathname === paths.setup) {
     const source = new URLSearchParams(query);
     const destination = new URLSearchParams();
@@ -38,7 +37,7 @@ export function safeReturnTo(
     }
     return destination.size ? `${pathname}?${destination}` : pathname;
   }
-  if (!publicRoutes.test(pathname)) return '/';
+  if (!publicRoutes.test(pathname)) return fallback;
   const source = new URLSearchParams(query);
   const destination = new URLSearchParams();
   // Never copy tracking or table-access credentials into an authentication URL.
