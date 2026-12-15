@@ -10,7 +10,7 @@ import (
 func TestAgenticPaymentBoundaries(t *testing.T) {
 	tests := []struct {
 		name, method, total, received, change string
-		invalid                              bool
+		invalid                               bool
 	}{
 		{"MONEY-01_cash_cent_change", "CASH", "19.99", "20.00", "0.01", false},
 		{"MONEY-02_exact_cash", "CASH", "0.30", "0.30", "0.00", false},

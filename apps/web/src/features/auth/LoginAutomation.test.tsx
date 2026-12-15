@@ -47,7 +47,10 @@ beforeEach(() => {
     enabled: false,
     session_verified: false,
   });
-  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Unexpected network request')));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockRejectedValue(new Error('Unexpected network request')),
+  );
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -66,7 +69,10 @@ function setup(path = '/login?returnTo=%2Fworkspace') {
     </MemoryRouter>,
   );
 }
-function fill(email = session.user.email, password = 'synthetic-password-only') {
+function fill(
+  email = session.user.email,
+  password = 'synthetic-password-only',
+) {
   fireEvent.change(screen.getByLabelText('Email address'), {
     target: { value: email },
   });
@@ -81,86 +87,136 @@ describe('Agentic POS login regression', () => {
     setup();
     fill();
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
-    expect(await screen.findByRole('heading', { name: 'Cashier workspace' })).toBeVisible();
-    expect(mocks.login).toHaveBeenCalledExactlyOnceWith(session.user.email, 'synthetic-password-only');
+    expect(
+      await screen.findByRole('heading', { name: 'Cashier workspace' }),
+    ).toBeVisible();
+    expect(mocks.login).toHaveBeenCalledExactlyOnceWith(
+      session.user.email,
+      'synthetic-password-only',
+    );
   });
 
   it.each([
     [401, /check your email and password/i],
     [429, /too many requests/i],
     [503, /check your connection/i],
-  ])('AUTH-02 handles HTTP %s without exposing server details or retrying', async (status, message) => {
-    mocks.login.mockRejectedValue(new ApiError(status, 'INTERNAL_ONLY_DATABASE_DETAIL'));
-    setup();
-    fill();
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent(message);
-    expect(document.body).not.toHaveTextContent('INTERNAL_ONLY_DATABASE_DETAIL');
-    expect(screen.getByLabelText('Email address')).toHaveValue(session.user.email);
-    expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled();
-    expect(screen.queryByRole('heading', { name: 'Cashier workspace' })).not.toBeInTheDocument();
-    expect(mocks.login).toHaveBeenCalledTimes(1);
-  });
+  ])(
+    'AUTH-02 handles HTTP %s without exposing server details or retrying',
+    async (status, message) => {
+      mocks.login.mockRejectedValue(
+        new ApiError(status, 'INTERNAL_ONLY_DATABASE_DETAIL'),
+      );
+      setup();
+      fill();
+      fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+      expect(await screen.findByRole('alert')).toHaveTextContent(message);
+      expect(document.body).not.toHaveTextContent(
+        'INTERNAL_ONLY_DATABASE_DETAIL',
+      );
+      expect(screen.getByLabelText('Email address')).toHaveValue(
+        session.user.email,
+      );
+      expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled();
+      expect(
+        screen.queryByRole('heading', { name: 'Cashier workspace' }),
+      ).not.toBeInTheDocument();
+      expect(mocks.login).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it.each([
     ['', '', 'empty fields'],
     ['invalid-email', 'synthetic-password-only', 'malformed email'],
     [session.user.email, '', 'empty password'],
-  ])('AUTH-03 blocks invalid form %s / %s (%s) before authentication', (email, password) => {
-    setup();
-    fill(email, password);
-    const button = screen.getByRole('button', { name: 'Sign in' });
-    expect(button.closest('form')!.checkValidity()).toBe(false);
-    fireEvent.click(button);
-    expect(mocks.login).not.toHaveBeenCalled();
-  });
+  ])(
+    'AUTH-03 blocks invalid form %s / %s (%s) before authentication',
+    (email, password) => {
+      setup();
+      fill(email, password);
+      const button = screen.getByRole('button', { name: 'Sign in' });
+      expect(button.closest('form')!.checkValidity()).toBe(false);
+      fireEvent.click(button);
+      expect(mocks.login).not.toHaveBeenCalled();
+    },
+  );
 
   it('AUTH-04 sends one request while sign-in is pending', async () => {
     let resolve!: (value: AuthSession) => void;
-    mocks.login.mockReturnValue(new Promise<AuthSession>((done) => { resolve = done; }));
+    mocks.login.mockReturnValue(
+      new Promise<AuthSession>((done) => {
+        resolve = done;
+      }),
+    );
     setup();
     fill();
-    const form = screen.getByRole('button', { name: 'Sign in' }).closest('form')!;
+    const form = screen
+      .getByRole('button', { name: 'Sign in' })
+      .closest('form')!;
     fireEvent.submit(form);
     expect(screen.getByLabelText('Email address')).toBeDisabled();
     expect(screen.getByLabelText('Password', { exact: true })).toBeDisabled();
     fireEvent.submit(form);
     expect(mocks.login).toHaveBeenCalledTimes(1);
-    await act(async () => { resolve(session); });
-    expect(await screen.findByRole('heading', { name: 'Cashier workspace' })).toBeVisible();
+    await act(async () => {
+      resolve(session);
+    });
+    expect(
+      await screen.findByRole('heading', { name: 'Cashier workspace' }),
+    ).toBeVisible();
   });
 
   it('AUTH-05 allows an explicit successful retry after invalid credentials', async () => {
-    mocks.login.mockRejectedValueOnce(new ApiError(401, 'Synthetic invalid credentials')).mockResolvedValueOnce(session);
+    mocks.login
+      .mockRejectedValueOnce(new ApiError(401, 'Synthetic invalid credentials'))
+      .mockResolvedValueOnce(session);
     setup();
     fill();
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     await screen.findByRole('alert');
     fill(session.user.email, 'corrected-synthetic-password');
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
-    expect(await screen.findByRole('heading', { name: 'Cashier workspace' })).toBeVisible();
+    expect(
+      await screen.findByRole('heading', { name: 'Cashier workspace' }),
+    ).toBeVisible();
     expect(mocks.login).toHaveBeenCalledTimes(2);
-    expect(mocks.login).toHaveBeenLastCalledWith(session.user.email, 'corrected-synthetic-password');
+    expect(mocks.login).toHaveBeenLastCalledWith(
+      session.user.email,
+      'corrected-synthetic-password',
+    );
   });
 
   it('AUTH-06 does not grant workspace navigation before email verification', async () => {
-    mocks.login.mockResolvedValue({ ...session, user: { ...session.user, email_verified: false } });
+    mocks.login.mockResolvedValue({
+      ...session,
+      user: { ...session.user, email_verified: false },
+    });
     setup();
     fill();
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
-    expect(await screen.findByRole('heading', { name: 'Email verification' })).toBeVisible();
+    expect(
+      await screen.findByRole('heading', { name: 'Email verification' }),
+    ).toBeVisible();
     expect(mocks.getMFAStatus).not.toHaveBeenCalled();
-    expect(screen.queryByRole('heading', { name: 'Cashier workspace' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Cashier workspace' }),
+    ).not.toBeInTheDocument();
   });
 
   it('AUTH-07 opens MFA before a protected workspace when required', async () => {
     mocks.login.mockResolvedValue(session);
-    mocks.getMFAStatus.mockResolvedValue({ enabled: true, session_verified: false });
+    mocks.getMFAStatus.mockResolvedValue({
+      enabled: true,
+      session_verified: false,
+    });
     setup();
     fill();
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
-    expect(await screen.findByRole('heading', { name: 'MFA challenge' })).toBeVisible();
-    expect(screen.queryByRole('heading', { name: 'Cashier workspace' })).not.toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'MFA challenge' }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('heading', { name: 'Cashier workspace' }),
+    ).not.toBeInTheDocument();
   });
 
   it('AUTH-08 rejects an external post-login redirect', async () => {
@@ -168,6 +224,10 @@ describe('Agentic POS login regression', () => {
     setup('/login?returnTo=https%3A%2F%2Fexternal.example.test');
     fill();
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'Store setup' })).toBeVisible());
+    await waitFor(() =>
+      expect(
+        screen.getByRole('heading', { name: 'Store setup' }),
+      ).toBeVisible(),
+    );
   });
 });

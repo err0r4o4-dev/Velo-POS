@@ -86,7 +86,10 @@ beforeEach(() => {
     items: path.startsWith('/pos/products') ? [{ ...dish }, { ...tea }] : [],
     total: path.startsWith('/pos/products') ? 2 : 0,
   }));
-  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Unexpected network request')));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockRejectedValue(new Error('Unexpected network request')),
+  );
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -106,12 +109,26 @@ function setup() {
 describe('Agentic POS catalog and cart regression', () => {
   it('CART-01 adds the same variant by incrementing quantity without duplicate lines', async () => {
     setup();
-    fireEvent.click(await screen.findByRole('button', { name: 'Add AUTO-SOUP' }));
-    await waitFor(() => expect(mocks.mutate).toHaveBeenCalledExactlyOnceWith(
-      '/pos/carts/automation-cart',
-      { revision: 7, items: [{ variant_id: dish.variant_id, quantity: '2.000', batch_id: undefined, batch_verified: undefined }] },
-      'PATCH',
-    ));
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Add AUTO-SOUP' }),
+    );
+    await waitFor(() =>
+      expect(mocks.mutate).toHaveBeenCalledExactlyOnceWith(
+        '/pos/carts/automation-cart',
+        {
+          revision: 7,
+          items: [
+            {
+              variant_id: dish.variant_id,
+              quantity: '2.000',
+              batch_id: undefined,
+              batch_verified: undefined,
+            },
+          ],
+        },
+        'PATCH',
+      ),
+    );
   });
 
   it('CART-02 adds another menu item with no stock balance', async () => {
@@ -119,60 +136,103 @@ describe('Agentic POS catalog and cart regression', () => {
     const add = await screen.findByRole('button', { name: 'Add AUTO-TEA' });
     expect(add).toBeEnabled();
     fireEvent.click(add);
-    await waitFor(() => expect(mocks.mutate).toHaveBeenCalledWith(
-      '/pos/carts/automation-cart',
-      {
-        revision: 7,
-        items: [
-          { variant_id: dish.variant_id, quantity: '1', batch_id: undefined, batch_verified: undefined },
-          { variant_id: tea.variant_id, quantity: '1', batch_id: null, batch_verified: false },
-        ],
-      },
-      'PATCH',
-    ));
+    await waitFor(() =>
+      expect(mocks.mutate).toHaveBeenCalledWith(
+        '/pos/carts/automation-cart',
+        {
+          revision: 7,
+          items: [
+            {
+              variant_id: dish.variant_id,
+              quantity: '1',
+              batch_id: undefined,
+              batch_verified: undefined,
+            },
+            {
+              variant_id: tea.variant_id,
+              quantity: '1',
+              batch_id: null,
+              batch_verified: false,
+            },
+          ],
+        },
+        'PATCH',
+      ),
+    );
   });
 
   it('CART-03 deletes only the selected line and preserves the other line batch data', async () => {
     mocks.cart!.items.push({ ...tea, batch_id: null, batch_verified: false });
     setup();
     fireEvent.click(screen.getByRole('button', { name: 'Delete AUTO-SOUP' }));
-    await waitFor(() => expect(mocks.mutate).toHaveBeenCalledExactlyOnceWith(
-      '/pos/carts/automation-cart',
-      { revision: 7, items: [{ variant_id: tea.variant_id, quantity: '1', batch_id: null, batch_verified: false }] },
-      'PATCH',
-    ));
+    await waitFor(() =>
+      expect(mocks.mutate).toHaveBeenCalledExactlyOnceWith(
+        '/pos/carts/automation-cart',
+        {
+          revision: 7,
+          items: [
+            {
+              variant_id: tea.variant_id,
+              quantity: '1',
+              batch_id: null,
+              batch_verified: false,
+            },
+          ],
+        },
+        'PATCH',
+      ),
+    );
   });
 
   it('CART-04 clears all lines using the current cart revision', async () => {
     setup();
     fireEvent.click(screen.getByRole('button', { name: 'Clear cart' }));
-    await waitFor(() => expect(mocks.mutate).toHaveBeenCalledExactlyOnceWith(
-      '/pos/carts/automation-cart', { revision: 7, items: [] }, 'PATCH',
-    ));
+    await waitFor(() =>
+      expect(mocks.mutate).toHaveBeenCalledExactlyOnceWith(
+        '/pos/carts/automation-cart',
+        { revision: 7, items: [] },
+        'PATCH',
+      ),
+    );
   });
 
   it.each(['0', '-1', '0.5', '1.0001', '1e2', 'NaN', '', '1000001'])(
     'CART-05 rejects invalid COUNT quantity "%s" without writing',
     (quantity) => {
       setup();
-      const input = screen.getByRole('textbox', { name: 'Quantity for AUTO-SOUP' });
+      const input = screen.getByRole('textbox', {
+        name: 'Quantity for AUTO-SOUP',
+      });
       fireEvent.change(input, { target: { value: quantity } });
       fireEvent.blur(input);
       expect(mocks.mutate).not.toHaveBeenCalled();
       expect(mocks.setMessage).toHaveBeenCalledTimes(1);
-    });
+    },
+  );
 
   it('CART-06 accepts exact fractional quantity for a weight-based item', async () => {
     mocks.cart!.items[0].unit_type = 'WEIGHT';
     setup();
-    const input = screen.getByRole('textbox', { name: 'Quantity for AUTO-SOUP' });
+    const input = screen.getByRole('textbox', {
+      name: 'Quantity for AUTO-SOUP',
+    });
     fireEvent.change(input, { target: { value: '1.125' } });
     fireEvent.blur(input);
-    await waitFor(() => expect(mocks.mutate).toHaveBeenCalledWith(
-      '/pos/carts/automation-cart',
-      { revision: 7, items: [expect.objectContaining({ variant_id: dish.variant_id, quantity: '1.125' })] },
-      'PATCH',
-    ));
+    await waitFor(() =>
+      expect(mocks.mutate).toHaveBeenCalledWith(
+        '/pos/carts/automation-cart',
+        {
+          revision: 7,
+          items: [
+            expect.objectContaining({
+              variant_id: dish.variant_id,
+              quantity: '1.125',
+            }),
+          ],
+        },
+        'PATCH',
+      ),
+    );
   });
 
   it('CART-07 blocks checkout and cart mutations when empty', () => {
@@ -188,15 +248,22 @@ describe('Agentic POS catalog and cart regression', () => {
   it('CART-08 blocks item entry and checkout without an open shift', async () => {
     mocks.hasShift = false;
     setup();
-    expect(await screen.findByRole('button', { name: 'Add AUTO-SOUP' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Add by barcode' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Go to checkout' })).toBeDisabled();
+    expect(
+      await screen.findByRole('button', { name: 'Add AUTO-SOUP' }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: 'Add by barcode' }),
+    ).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: 'Go to checkout' }),
+    ).toBeDisabled();
     expect(mocks.mutate).not.toHaveBeenCalled();
   });
 
   it('CART-09 reports an unknown barcode without adding a fabricated product', async () => {
     mocks.request.mockImplementation(async (_org: string, path: string) => {
-      if (path.startsWith('/pos/barcodes/')) throw new Error('Synthetic not found');
+      if (path.startsWith('/pos/barcodes/'))
+        throw new Error('Synthetic not found');
       return { items: [], total: 0 };
     });
     setup();
@@ -204,7 +271,11 @@ describe('Agentic POS catalog and cart regression', () => {
       target: { value: 'UNKNOWN-CODE' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Add by barcode' }));
-    await waitFor(() => expect(mocks.setMessage).toHaveBeenCalledWith(expect.stringMatching(/barcode not found/i)));
+    await waitFor(() =>
+      expect(mocks.setMessage).toHaveBeenCalledWith(
+        expect.stringMatching(/barcode not found/i),
+      ),
+    );
     expect(mocks.mutate).not.toHaveBeenCalled();
   });
 
@@ -213,11 +284,13 @@ describe('Agentic POS catalog and cart regression', () => {
     const search = screen.getByRole('textbox', { name: 'Search products' });
     fireEvent.change(search, { target: { value: 'soup & tea' } });
     fireEvent.submit(search.closest('form')!);
-    await waitFor(() => expect(mocks.request).toHaveBeenCalledWith(
-      'automation-org',
-      '/pos/products?terminal_id=automation-terminal&search=soup%20%26%20tea&category_id=',
-      expect.objectContaining({ signal: expect.any(AbortSignal) }),
-    ));
+    await waitFor(() =>
+      expect(mocks.request).toHaveBeenCalledWith(
+        'automation-org',
+        '/pos/products?terminal_id=automation-terminal&search=soup%20%26%20tea&category_id=',
+        expect.objectContaining({ signal: expect.any(AbortSignal) }),
+      ),
+    );
   });
 
   it('CART-11 detaches the active cart only after a successful hold', async () => {
@@ -225,7 +298,10 @@ describe('Agentic POS catalog and cart regression', () => {
     setup();
     fireEvent.click(screen.getByRole('button', { name: 'Hold cart' }));
     await waitFor(() => expect(mocks.setCart).toHaveBeenCalledWith(''));
-    expect(mocks.mutate).toHaveBeenCalledExactlyOnceWith('/pos/carts/automation-cart/hold', { revision: 7 });
+    expect(mocks.mutate).toHaveBeenCalledExactlyOnceWith(
+      '/pos/carts/automation-cart/hold',
+      { revision: 7 },
+    );
     expect(mocks.setMessage).toHaveBeenCalled();
   });
 
@@ -238,9 +314,14 @@ describe('Agentic POS catalog and cart regression', () => {
   });
 
   it('CART-13 prevents adding a currently unavailable product', async () => {
-    mocks.request.mockResolvedValue({ items: [{ ...dish, saleable: false }], total: 1 });
+    mocks.request.mockResolvedValue({
+      items: [{ ...dish, saleable: false }],
+      total: 1,
+    });
     setup();
-    expect(await screen.findByRole('button', { name: 'Add AUTO-SOUP' })).toBeDisabled();
+    expect(
+      await screen.findByRole('button', { name: 'Add AUTO-SOUP' }),
+    ).toBeDisabled();
     expect(mocks.mutate).not.toHaveBeenCalled();
   });
 });

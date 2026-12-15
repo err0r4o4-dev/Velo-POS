@@ -51,7 +51,8 @@ function formatCentsToMoney(cents: bigint): string {
   const whole = (abs / 100n).toString();
   const fraction = (abs % 100n).toString().padStart(2, '0');
   return `${negative ? '-' : ''}${moneyText(`${whole}.${fraction}`)}`;
-}function formatPaymentMethodDisplay(rawLabel: string) {
+}
+function formatPaymentMethodDisplay(rawLabel: string) {
   const sep = ' — ';
   if (rawLabel.includes(sep)) {
     const parts = rawLabel.split(sep);
@@ -64,7 +65,8 @@ function formatCentsToMoney(cents: bigint): string {
     };
   }
   return { primary: rawLabel, note: null };
-}function SaleNumberCell({
+}
+function SaleNumberCell({
   value,
   copyLabel,
   copiedLabel,
@@ -73,7 +75,8 @@ function formatCentsToMoney(cents: bigint): string {
   copyLabel: string;
   copiedLabel: string;
 }) {
-  const [copied, setCopied] = useState(false);  const handleCopy = async (e: React.MouseEvent) => {
+  const [copied, setCopied] = useState(false);
+  const handleCopy = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     try {
@@ -86,7 +89,8 @@ function formatCentsToMoney(cents: bigint): string {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     }
-  };  return (
+  };
+  return (
     <div className="sales-number-cell">
       <span className="sales-doc-icon" aria-hidden="true">
         <FileText size={18} />
@@ -109,8 +113,10 @@ function formatCentsToMoney(cents: bigint): string {
       </button>
     </div>
   );
-}export function SalesPage({ receipts = false }: { receipts?: boolean }) {
-  const { t, localize, formatDateTime } = useLanguage();  const tenant = useOrganization();
+}
+export function SalesPage({ receipts = false }: { receipts?: boolean }) {
+  const { t, localize, formatDateTime } = useLanguage();
+  const tenant = useOrganization();
   const { state } = useAuth();
   const org = tenant.context?.organization.id ?? '';
   const user = state.session?.user.id ?? '';
@@ -134,13 +140,15 @@ function formatCentsToMoney(cents: bigint): string {
   });
 
   const items = useMemo(() => query.data?.items ?? [], [query.data?.items]);
-  const totalRecords = query.data?.total ?? 0;  const metrics = useMemo(() => {
+  const totalRecords = query.data?.total ?? 0;
+  const metrics = useMemo(() => {
     let totalCents = 0n;
     let completedCount = 0;
     let cashCount = 0;
     let qrCount = 0;
     let transferCount = 0;
-    let returnCount = 0;    for (const item of items) {
+    let returnCount = 0;
+    for (const item of items) {
       const cents = exactDecimal(item.grand_total, 2);
       if (cents !== null) totalCents += cents;
       if (item.status === 'COMPLETED') completedCount += 1;
@@ -148,13 +156,15 @@ function formatCentsToMoney(cents: bigint): string {
       else if (item.method === 'QR_MANUAL') qrCount += 1;
       else if (item.method === 'BANK_TRANSFER_MANUAL') transferCount += 1;
       else if (item.method === 'EXCHANGE_CREDIT') returnCount += 1;
-    }    const count = items.length;
+    }
+    const count = items.length;
     const avgCents =
       count > 0
         ? (totalCents * 10n + BigInt(count) * 5n) / (BigInt(count) * 10n)
         : 0n;
     const completionPct =
-      count > 0 ? ((completedCount / count) * 100).toFixed(1) : '0.0';    return {
+      count > 0 ? ((completedCount / count) * 100).toFixed(1) : '0.0';
+    return {
       totalAmount: formatCentsToMoney(totalCents),
       avgAmount: formatCentsToMoney(avgCents),
       count,
@@ -199,13 +209,15 @@ function formatCentsToMoney(cents: bigint): string {
     } catch {
       /* Ignore download errors in non-browser test environments */
     }
-  };  const effectivePageSize = query.data?.page_size || pageSize;
+  };
+  const effectivePageSize = query.data?.page_size || pageSize;
   const totalPages = Math.max(1, Math.ceil(totalRecords / effectivePageSize));
   const startItem = totalRecords === 0 ? 0 : (page - 1) * effectivePageSize + 1;
   const endItem =
     totalRecords === 0
       ? 0
-      : Math.min(totalRecords, (page - 1) * effectivePageSize + items.length);  const methodTabs = [
+      : Math.min(totalRecords, (page - 1) * effectivePageSize + items.length);
+  const methodTabs = [
     {
       key: '',
       label: receipts ? t('pos.allReceiptsTab') : t('pos.allSalesTab'),
@@ -236,7 +248,8 @@ function formatCentsToMoney(cents: bigint): string {
       count: metrics.returnCount,
       icon: Undo2,
     },
-  ] as const;  return (
+  ] as const;
+  return (
     <div className="catalog-page sales-page management-record-page">
       <div className="page-heading sales-page-heading">
         <div className="sales-heading-main">
@@ -262,7 +275,8 @@ function formatCentsToMoney(cents: bigint): string {
             <span>{t('pos.exportData')}</span>
           </Button>
         </div>
-      </div>      <section
+      </div>{' '}
+      <section
         className="sales-kpi-grid"
         aria-label={t('pos.salesSummaryRegion')}
       >
@@ -283,7 +297,8 @@ function formatCentsToMoney(cents: bigint): string {
               </strong>
             </div>
           </div>
-        </Card>        <Card className="sales-kpi-card">
+        </Card>{' '}
+        <Card className="sales-kpi-card">
           <div className="sales-kpi-content">
             <span
               className="sales-kpi-icon sales-kpi-icon-amber"
@@ -300,7 +315,8 @@ function formatCentsToMoney(cents: bigint): string {
               </strong>
             </div>
           </div>
-        </Card>        <Card className="sales-kpi-card">
+        </Card>{' '}
+        <Card className="sales-kpi-card">
           <div className="sales-kpi-content">
             <span
               className="sales-kpi-icon sales-kpi-icon-amber"
@@ -313,7 +329,8 @@ function formatCentsToMoney(cents: bigint): string {
               <strong className="sales-kpi-value">฿{metrics.avgAmount}</strong>
             </div>
           </div>
-        </Card>        <Card className="sales-kpi-card">
+        </Card>{' '}
+        <Card className="sales-kpi-card">
           <div className="sales-kpi-content">
             <span
               className="sales-kpi-icon sales-kpi-icon-success"
@@ -337,7 +354,6 @@ function formatCentsToMoney(cents: bigint): string {
           </div>
         </Card>
       </section>
-
       <Card className="sales-table-card">
         <div
           className="sales-method-tabs"
@@ -366,13 +382,15 @@ function formatCentsToMoney(cents: bigint): string {
               </button>
             );
           })}
-        </div>        {query.isPending && <Loading>{t('pos.loadingHistory')}</Loading>}
+        </div>{' '}
+        {query.isPending && <Loading>{t('pos.loadingHistory')}</Loading>}
         {query.error && (
           <ErrorState
             message={query.error.message}
             retry={() => void query.refetch()}
           />
-        )}        <div
+        )}{' '}
+        <div
           className="table-scroll sales-history-table"
           role="region"
           aria-label={receipts ? t('pos.receiptList') : t('landing.saleItems')}
@@ -489,13 +507,15 @@ function formatCentsToMoney(cents: bigint): string {
               })}
             </tbody>
           </table>
-        </div>        {query.data?.total === 0 && (
+        </div>{' '}
+        {query.data?.total === 0 && (
           <p className="sales-empty-message">
             {receipts
               ? t('pos.noReceiptsMatchTheFilters')
               : t('pos.noSalesMatchTheFilters')}
           </p>
-        )}        <div className="pos-pagination sales-pagination-bar">
+        )}{' '}
+        <div className="pos-pagination sales-pagination-bar">
           <div className="sales-pagination-info">
             <label className="sales-page-size-label">
               <span>{t('pos.showing')}</span>
@@ -522,7 +542,8 @@ function formatCentsToMoney(cents: bigint): string {
                 total: totalRecords,
               })}
             </span>
-          </div>          <div className="sales-pagination-controls">
+          </div>{' '}
+          <div className="sales-pagination-controls">
             <Button
               className="button-secondary sales-page-btn"
               aria-label={t('pos.firstPage')}
@@ -577,8 +598,10 @@ function formatCentsToMoney(cents: bigint): string {
       </Card>
     </div>
   );
-}export function SaleDetailsPage() {
-  const { t, localize, formatDateTime, labelCode } = useLanguage();  const { id } = useParams();
+}
+export function SaleDetailsPage() {
+  const { t, localize, formatDateTime, labelCode } = useLanguage();
+  const { id } = useParams();
   const tenant = useOrganization();
   const { state } = useAuth();
   const org = tenant.context?.organization.id ?? '';
@@ -867,7 +890,8 @@ export function Receipt({
   sale: POSSale;
   paper?: string;
 }) {
-  const { t, localize, formatDateTime } = useLanguage();  return (
+  const { t, localize, formatDateTime } = useLanguage();
+  return (
     <article
       className={`pos-receipt paper-${paper}`}
       aria-label={t('pos.salesReceipt')}

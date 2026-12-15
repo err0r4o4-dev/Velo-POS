@@ -28,7 +28,9 @@ export function OnlineOrderPOS() {
     ],
     queryFn: ({ signal }) =>
       posRequest<OnlineOrder & { fulfillment?: 'PICKUP' | 'DELIVERY' }>(
-        pos.org, `/online-orders/${id}`, { signal },
+        pos.org,
+        `/online-orders/${id}`,
+        { signal },
       ),
     enabled: !!id && pos.can('online_orders.read'),
     retry: false,
@@ -46,7 +48,9 @@ export function OnlineOrderPOS() {
     return <ShopError error={order.error} retry={() => void order.refetch()} />;
   const value = order.data;
   if (value.payment_status !== 'UNPAID' || value.fulfillment !== 'PICKUP')
-    return <Link to={`/orders/${id}`}>{t('storefront.backToOrderDetails')}</Link>;
+    return (
+      <Link to={`/orders/${id}`}>{t('storefront.backToOrderDetails')}</Link>
+    );
   const sourceMatches = pos.terminal?.id === value.terminal_id;
   const occupied = !!pos.cart?.items.length && pos.cart.id !== value.cart_id;
   return (

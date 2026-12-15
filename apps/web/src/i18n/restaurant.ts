@@ -219,7 +219,8 @@ export const restaurant = defineMessages({
     diningTableDelete: 'Delete table',
     diningTableDeleteFor: 'Delete table {code}',
     diningTableDeleteConfirm: 'Delete table {name}?',
-    diningTableDeleteWarning: 'This table will be hidden and its QR code will stop working',
+    diningTableDeleteWarning:
+      'This table will be hidden and its QR code will stop working',
     diningTableDeleted: 'Table deleted.',
     tableQRHideFor: 'Hide QR code for table {code}',
     tableQRScanTitle: 'Table QR code',
@@ -287,7 +288,8 @@ export const restaurant = defineMessages({
       'Orders sent from this device for this table. Status updates automatically.',
     tableQROrderMore: 'Order more',
     tableQROrderDetails: 'Order details #{number}',
-    tableQROrderUnavailable: 'This order could not be loaded. Please ask staff.',
+    tableQROrderUnavailable:
+      'This order could not be loaded. Please ask staff.',
     tableQROrderStatusPENDING: 'Waiting for the restaurant',
     tableQROrderStatusPREPARING: 'Preparing',
     tableQROrderStatusREADY: 'Ready to serve',

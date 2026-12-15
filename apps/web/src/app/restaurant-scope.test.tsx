@@ -193,8 +193,8 @@ it('maps canonical restaurant routes directly to their pages', () => {
 });
 
 it('sends the old published menu link to the main menu', () => {
-  const element = matchRoutes(router.routes, '/menu/published')?.at(-1)
-    ?.route.element;
+  const element = matchRoutes(router.routes, '/menu/published')?.at(-1)?.route
+    .element;
   expect(element).toMatchObject({
     type: Navigate,
     props: { to: '/menu', replace: true },

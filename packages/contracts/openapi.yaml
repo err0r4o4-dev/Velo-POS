@@ -1249,7 +1249,8 @@ paths:
                       received: { type: boolean, const: true }
         '400':
           {
-            description: Invalid signature, account or mode,
+            description: Invalid signature,
+            account or mode,
             content:
               {
                 application/json:
@@ -1537,7 +1538,8 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              required: [order_id, access_token, revision, status, payment_status]
+              required:
+                [order_id, access_token, revision, status, payment_status]
               properties:
                 order_id: { type: string, format: uuid }
                 access_token: { type: string, pattern: '^[a-f0-9]{64}$' }
@@ -18777,7 +18779,12 @@ paths:
                     additionalProperties: false
                     required: [url]
                     properties:
-                      url: { type: string, format: uri, pattern: '^https://connect\.stripe\.com/' }
+                      url:
+                        {
+                          type: string,
+                          format: uri,
+                          pattern: '^https://connect\.stripe\.com/',
+                        }
         '401': { $ref: '#/components/responses/AuthError' }
         '403': { $ref: '#/components/responses/AuthError' }
         '404': { $ref: '#/components/responses/AuthError' }
@@ -18801,7 +18808,10 @@ paths:
                 type: object
                 required: [data]
                 properties:
-                  data: { $ref: '#/components/schemas/RestaurantPaymentAccountStatus' }
+                  data:
+                    {
+                      $ref: '#/components/schemas/RestaurantPaymentAccountStatus',
+                    }
         '401': { $ref: '#/components/responses/AuthError' }
         '403': { $ref: '#/components/responses/AuthError' }
         '404': { $ref: '#/components/responses/AuthError' }
@@ -19558,7 +19568,8 @@ components:
             promptPay:
               type: boolean
               description: True only when the restaurant's Stripe connected account is ready for PromptPay.
-        payment_account: { $ref: '#/components/schemas/RestaurantPaymentAccountStatus' }
+        payment_account:
+          { $ref: '#/components/schemas/RestaurantPaymentAccountStatus' }
         steps:
           {
             type: array,
@@ -19892,9 +19903,20 @@ components:
                 additionalProperties: false
                 required: [weekday, start, end]
                 properties:
-                  weekday: { type: integer, minimum: 1, maximum: 7, description: ISO weekday (Monday is 1). }
-                  start: { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' }
-                  end: { type: string, pattern: '^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$' }
+                  weekday:
+                    {
+                      type: integer,
+                      minimum: 1,
+                      maximum: 7,
+                      description: ISO weekday (Monday is 1).,
+                    }
+                  start:
+                    { type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$' }
+                  end:
+                    {
+                      type: string,
+                      pattern: '^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$',
+                    }
         storefront:
           description: Optional unpublished storefront draft for organization-scope setup only. Saved atomically with launch; never replaces an existing storefront.
           type: object
@@ -19905,7 +19927,8 @@ components:
             contact_phone: { type: string, maxLength: 30 }
             description: { type: string, maxLength: 1000 }
             pickup_instructions: { type: string, maxLength: 1000 }
-            shipping_fee: { type: string, pattern: '^(0|[1-9][0-9]{0,5})(\.[0-9]{1,2})?$' }
+            shipping_fee:
+              { type: string, pattern: '^(0|[1-9][0-9]{0,5})(\.[0-9]{1,2})?$' }
     RestaurantPeriod:
       type: object
       additionalProperties: false

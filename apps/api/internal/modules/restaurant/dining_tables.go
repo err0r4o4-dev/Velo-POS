@@ -95,7 +95,6 @@ func validateDiningTableInput(input *DiningTableInput) error {
 	return nil
 }
 
-
 type DeleteDiningTableInput struct {
 	Code     string     `json:"code"`
 	Revision *time.Time `json:"revision"`
@@ -112,7 +111,7 @@ func (service *Service) DeleteDiningTable(ctx context.Context, user, org string,
 	}
 	tx := auth.Tx
 	defer tx.Rollback(ctx)
-	
+
 	var id string
 	err = tx.QueryRow(ctx, `UPDATE restaurant_dining_tables SET status='INACTIVE',
 		updated_by=$3,updated_at=GREATEST(clock_timestamp(),updated_at+interval '1 microsecond')
@@ -124,20 +123,20 @@ func (service *Service) DeleteDiningTable(ctx context.Context, user, org string,
 	if err != nil {
 		return dbError(err)
 	}
-	
+
 	if err = auth.Recheck(ctx); err != nil {
 		return err
 	}
-	
+
 	// End active sessions for deleted table
 	if err = endChangedTableSessions(ctx, tx, org, true, []string{id}); err != nil {
 		return err
 	}
-	
+
 	if err = auth.Recheck(ctx); err != nil {
 		return err
 	}
-	
+
 	return tx.Commit(ctx)
 }
 func (service *Service) SaveDiningTable(ctx context.Context, user, org string, input DiningTableInput) (SavedDiningTable, error) {

@@ -22,13 +22,15 @@ vi.mock('./POSContext', () => ({
     terminal: { id: 't' },
     shift: { id: 's' },
     busy: false,
-    cart: mocks.hasCart ? {
-      id: 'c',
-      revision: 1,
-      stock_policy: mocks.policy,
-      items: mocks.items,
-      total: '0.00',
-    } : undefined,
+    cart: mocks.hasCart
+      ? {
+          id: 'c',
+          revision: 1,
+          stock_policy: mocks.policy,
+          items: mocks.items,
+          total: '0.00',
+        }
+      : undefined,
     mutate: mocks.mutate,
     setMessage: mocks.setMessage,
     refresh: mocks.refresh,
@@ -80,9 +82,12 @@ it('offers recovery instead of item entry when there is no existing cart', () =>
   mocks.hasCart = false;
   setup();
   expect(screen.getByRole('link', { name: 'ตะกร้าพัก' })).toHaveAttribute(
-    'href', '/pos/held-carts',
+    'href',
+    '/pos/held-carts',
   );
-  expect(screen.queryByRole('textbox', { name: 'สแกนบาร์โค้ด' })).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('textbox', { name: 'สแกนบาร์โค้ด' }),
+  ).not.toBeInTheDocument();
 });
 function setup() {
   return render(

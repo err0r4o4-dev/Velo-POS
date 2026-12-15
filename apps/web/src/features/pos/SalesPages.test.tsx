@@ -156,23 +156,26 @@ function renderSalesPage(receipts = false) {
 }
 
 describe('SalesPage standardized design and behavior', () => {
-  it.each([false, true])('displays an online Stripe payment in sales or receipts (receipts=%s)', async (receipts) => {
-    mocks.request.mockImplementation(async (path: string) => ({
-      items: path.includes('/pos/terminals')
-        ? []
-        : [{ ...sampleSales[0], method: 'ONLINE_STRIPE' }],
-      page: 1,
-      page_size: 10,
-      total: path.includes('/pos/terminals') ? 0 : 1,
-    }));
+  it.each([false, true])(
+    'displays an online Stripe payment in sales or receipts (receipts=%s)',
+    async (receipts) => {
+      mocks.request.mockImplementation(async (path: string) => ({
+        items: path.includes('/pos/terminals')
+          ? []
+          : [{ ...sampleSales[0], method: 'ONLINE_STRIPE' }],
+        page: 1,
+        page_size: 10,
+        total: path.includes('/pos/terminals') ? 0 : 1,
+      }));
 
-    renderSalesPage(receipts);
+      renderSalesPage(receipts);
 
-    expect(await screen.findByText('ชำระออนไลน์ผ่าน Stripe')).toBeVisible();
-    expect(
-      screen.queryByRole('columnheader', { name: 'สาขา / เครื่อง' }),
-    ).not.toBeInTheDocument();
-  });
+      expect(await screen.findByText('ชำระออนไลน์ผ่าน Stripe')).toBeVisible();
+      expect(
+        screen.queryByRole('columnheader', { name: 'สาขา / เครื่อง' }),
+      ).not.toBeInTheDocument();
+    },
+  );
 
   it('renders KPI summary cards with exact decimal totals, averages, and completion ratio', async () => {
     renderSalesPage();
@@ -206,8 +209,12 @@ describe('SalesPage standardized design and behavior', () => {
     expect(screen.getByRole('tab', { name: /โอนเงิน/ })).toBeVisible();
     expect(screen.getByRole('tab', { name: /คืนสินค้า/ })).toBeVisible();
 
-    expect(screen.queryByRole('columnheader', { name: 'สาขา / เครื่อง' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('columnheader', { name: 'แคชเชียร์' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('columnheader', { name: 'สาขา / เครื่อง' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('columnheader', { name: 'แคชเชียร์' }),
+    ).not.toBeInTheDocument();
     expect(screen.getByText('฿28.00')).toBeVisible();
     expect(screen.getByText('฿36.00')).toBeVisible();
     expect(screen.getByText('฿57.00')).toBeVisible();

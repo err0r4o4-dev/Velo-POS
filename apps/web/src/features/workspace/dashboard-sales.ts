@@ -25,8 +25,7 @@ export function dashboardHour(hour: number) {
 }
 
 export type SalesPeriod =
-  | { kind: 'all' }
-  | { kind: 'day' | 'month' | 'year'; value: string };
+  { kind: 'all' } | { kind: 'day' | 'month' | 'year'; value: string };
 
 export type SalesGranularity = 'hour' | 'day' | 'month' | 'year';
 

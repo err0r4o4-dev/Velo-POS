@@ -162,7 +162,8 @@ export const catalog = defineMessages({
     addMenuItem: 'เพิ่มอาหาร',
     menuName: 'ชื่ออาหาร',
     foodPhoto: 'เลือกรูปอาหาร',
-    foodPhotoHint: 'ไม่บังคับ · รองรับ JPG, PNG และ WebP ระบบย่อรูปให้อัตโนมัติ',
+    foodPhotoHint:
+      'ไม่บังคับ · รองรับ JPG, PNG และ WebP ระบบย่อรูปให้อัตโนมัติ',
     invalidFoodPhoto: 'เลือกรูป JPG, PNG หรือ WebP',
     unreadableFoodPhoto: 'เปิดรูปนี้ไม่ได้ ลองเลือกรูปอื่น',
     preparingFoodPhoto: 'กำลังเตรียมรูป…',
@@ -172,7 +173,8 @@ export const catalog = defineMessages({
     menuInformation: 'ข้อมูลเมนู',
     saveMenuItem: 'บันทึกเมนู',
     menuSellingPrice: 'ราคาขาย (บาท)',
-    invalidMenuPrice: 'กรอกราคาขายมากกว่า 0 บาท และใช้ทศนิยมได้ไม่เกิน 2 ตำแหน่ง',
+    invalidMenuPrice:
+      'กรอกราคาขายมากกว่า 0 บาท และใช้ทศนิยมได้ไม่เกิน 2 ตำแหน่ง',
     standardMenuOption: 'ปกติ',
     saveAndAddToppings: 'บันทึกและเพิ่มท็อปปิ้ง',
     importProducts: 'นำเข้าสินค้า',
@@ -420,7 +422,8 @@ export const catalog = defineMessages({
     addMenuItem: 'Add food',
     menuName: 'Food name',
     foodPhoto: 'Choose food photo',
-    foodPhotoHint: 'Optional · JPG, PNG, or WebP. Photos are resized automatically.',
+    foodPhotoHint:
+      'Optional · JPG, PNG, or WebP. Photos are resized automatically.',
     invalidFoodPhoto: 'Choose a JPG, PNG, or WebP photo',
     unreadableFoodPhoto: 'Could not open this photo. Try another one.',
     preparingFoodPhoto: 'Preparing photo…',
@@ -430,7 +433,8 @@ export const catalog = defineMessages({
     menuInformation: 'Menu item details',
     saveMenuItem: 'Save menu item',
     menuSellingPrice: 'Selling price (THB)',
-    invalidMenuPrice: 'Enter a selling price above 0 with up to 2 decimal places',
+    invalidMenuPrice:
+      'Enter a selling price above 0 with up to 2 decimal places',
     standardMenuOption: 'Regular',
     saveAndAddToppings: 'Save and add toppings',
     importProducts: 'Import products',

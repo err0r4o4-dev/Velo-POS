@@ -13,7 +13,11 @@ import { VariantEditor } from './ProductForm';
 import { ImportPage } from './ImportPage';
 import { LabelsPage } from './LabelsPage';
 import { TaxonomyPage } from './TaxonomyPage';
-import { ProductDetailsPage, ProductEditorPage, ProductsPage } from './ProductPages';
+import {
+  ProductDetailsPage,
+  ProductEditorPage,
+  ProductsPage,
+} from './ProductPages';
 
 const mocks = vi.hoisted(() => ({
   request: vi.fn(),
@@ -144,9 +148,15 @@ it('creates a menu item without loading or submitting a unit', async () => {
   mount(<ProductEditorPage />);
 
   expect(screen.queryByLabelText('หน่วยนับของตัวเลือกสินค้า')).toBeNull();
-  const form = screen.getByRole('button', { name: 'บันทึกเมนู' }).closest('form')!;
-  fireEvent.change(screen.getByLabelText('ชื่ออาหาร'), { target: { value: 'ข้าว' } });
-  fireEvent.change(screen.getByLabelText(/ราคาขาย/), { target: { value: '35.00' } });
+  const form = screen
+    .getByRole('button', { name: 'บันทึกเมนู' })
+    .closest('form')!;
+  fireEvent.change(screen.getByLabelText('ชื่ออาหาร'), {
+    target: { value: 'ข้าว' },
+  });
+  fireEvent.change(screen.getByLabelText(/ราคาขาย/), {
+    target: { value: '35.00' },
+  });
   fireEvent.submit(form);
 
   await waitFor(() =>
@@ -155,12 +165,14 @@ it('creates a menu item without loading or submitting a unit', async () => {
       'POST',
       expect.objectContaining({
         status: 'ACTIVE',
-        variants: [expect.objectContaining({
-          sku: expect.stringMatching(/^MENU-[A-F0-9]{32}$/),
-          unit_id: undefined,
-          status: 'ACTIVE',
-          selling_price: '35.00',
-        })],
+        variants: [
+          expect.objectContaining({
+            sku: expect.stringMatching(/^MENU-[A-F0-9]{32}$/),
+            unit_id: undefined,
+            status: 'ACTIVE',
+            selling_price: '35.00',
+          }),
+        ],
       }),
     ),
   );
@@ -374,31 +386,50 @@ it('saves food and extras from one dialog and retries extras without recreating 
     id: 'new-product',
     variants: [{ id: 'new-variant' }],
   });
-  mocks.organizationRequest.mockReset()
+  mocks.organizationRequest
+    .mockReset()
     .mockResolvedValueOnce({ revision: 4 })
     .mockRejectedValueOnce(new Error('Connection interrupted'))
     .mockResolvedValueOnce({ revision: 5 });
   mount(<ProductsPage />, '/menu');
   fireEvent.click(screen.getByRole('button', { name: 'เพิ่มอาหาร' }));
   const form = within(screen.getByRole('dialog'));
-  expect(form.queryByRole('button', { name: 'บันทึกและเพิ่มท็อปปิ้ง' })).toBeNull();
-  fireEvent.change(form.getByLabelText('ชื่ออาหาร'), { target: { value: 'ข้าวผัด' } });
-  fireEvent.change(form.getByLabelText(/ราคาขาย/), { target: { value: '35.00' } });
+  expect(
+    form.queryByRole('button', { name: 'บันทึกและเพิ่มท็อปปิ้ง' }),
+  ).toBeNull();
+  fireEvent.change(form.getByLabelText('ชื่ออาหาร'), {
+    target: { value: 'ข้าวผัด' },
+  });
+  fireEvent.change(form.getByLabelText(/ราคาขาย/), {
+    target: { value: '35.00' },
+  });
   fireEvent.click(form.getByRole('button', { name: 'เพิ่มรายการพิเศษ' }));
-  fireEvent.change(form.getByLabelText('ชื่อของเพิ่ม'), { target: { value: 'ไข่ดาว' } });
+  fireEvent.change(form.getByLabelText('ชื่อของเพิ่ม'), {
+    target: { value: 'ไข่ดาว' },
+  });
   const save = form.getByRole('button', { name: 'บันทึกเมนู' });
   fireEvent.click(save);
   expect(await form.findByRole('alert')).toHaveTextContent('สร้างเมนูแล้ว');
   fireEvent.click(save);
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   expect(mocks.request).toHaveBeenCalledOnce();
-  const path = '/organizations/organization-a/restaurant/menu/new-variant/modifiers';
-  expect(mocks.organizationRequest).toHaveBeenNthCalledWith(2, path, expect.objectContaining({
-    method: 'PUT',
-    body: { revision: 4, groups: [expect.objectContaining({
-      options: [{ label: 'ไข่ดาว', extra_price: '0.00', saleable: true }],
-    })] },
-  }));
+  const path =
+    '/organizations/organization-a/restaurant/menu/new-variant/modifiers';
+  expect(mocks.organizationRequest).toHaveBeenNthCalledWith(
+    2,
+    path,
+    expect.objectContaining({
+      method: 'PUT',
+      body: {
+        revision: 4,
+        groups: [
+          expect.objectContaining({
+            options: [{ label: 'ไข่ดาว', extra_price: '0.00', saleable: true }],
+          }),
+        ],
+      },
+    }),
+  );
   expect(mocks.organizationRequest.mock.calls[2][1].key).toBe(
     mocks.organizationRequest.mock.calls[1][1].key,
   );
@@ -439,7 +470,9 @@ it('loads the saved revision of the product photo and falls back if it fails', (
     '/api/v1/organizations/organization-a/products/product-a/image?revision=4',
   );
   fireEvent.error(photo);
-  expect(screen.queryByRole('img', { name: menuItem.name })).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('img', { name: menuItem.name }),
+  ).not.toBeInTheDocument();
   expect(screen.getByRole('heading', { name: menuItem.name })).toBeVisible();
 });
 it('sends a replacement photo when saving an existing menu item', async () => {
@@ -447,15 +480,21 @@ it('sends a replacement photo when saving an existing menu item', async () => {
   mocks.query.mockReturnValue({ data: product, isPending: false });
   mocks.request.mockReset().mockResolvedValueOnce({ ...product, revision: 4 });
   const close = vi.fn();
-  vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue({
-    width: 10, height: 10, close,
-  }));
+  vi.stubGlobal(
+    'createImageBitmap',
+    vi.fn().mockResolvedValue({
+      width: 10,
+      height: 10,
+      close,
+    }),
+  );
   const canvas = vi.spyOn(HTMLCanvasElement.prototype, 'getContext');
   canvas.mockReturnValue({
     fillRect: vi.fn(),
     drawImage: vi.fn(),
   } as unknown as CanvasRenderingContext2D);
-  const encode = vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL')
+  const encode = vi
+    .spyOn(HTMLCanvasElement.prototype, 'toDataURL')
     .mockReturnValue('data:image/jpeg;base64,cGhvdG8=');
   try {
     mount(
@@ -465,18 +504,35 @@ it('sends a replacement photo when saving an existing menu item', async () => {
       '/menu/product-a/edit',
     );
     const preview = () => screen.getByRole('img', { name: 'ตัวอย่างรูปอาหาร' });
-    expect(preview()).toHaveAttribute('src', expect.stringContaining('/products/product-a/image'));
+    expect(preview()).toHaveAttribute(
+      'src',
+      expect.stringContaining('/products/product-a/image'),
+    );
     fireEvent.change(screen.getByLabelText('เลือกรูปอาหาร'), {
-      target: { files: [new File(['photo'], 'food.webp', { type: 'image/webp' })] },
+      target: {
+        files: [new File(['photo'], 'food.webp', { type: 'image/webp' })],
+      },
     });
-    await waitFor(() => expect(preview()).toHaveAttribute('src', 'data:image/jpeg;base64,cGhvdG8='));
+    await waitFor(() =>
+      expect(preview()).toHaveAttribute(
+        'src',
+        'data:image/jpeg;base64,cGhvdG8=',
+      ),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'บันทึกสินค้า' }));
-    await waitFor(() => expect(mocks.request).toHaveBeenCalledWith(
-      '/products/product-a',
-      'PATCH',
-      expect.objectContaining({ revision: 3, menu_image: 'cGhvdG8=' }),
-    ));
-    await waitFor(() => expect(preview()).toHaveAttribute('src', expect.stringContaining('revision=4')));
+    await waitFor(() =>
+      expect(mocks.request).toHaveBeenCalledWith(
+        '/products/product-a',
+        'PATCH',
+        expect.objectContaining({ revision: 3, menu_image: 'cGhvdG8=' }),
+      ),
+    );
+    await waitFor(() =>
+      expect(preview()).toHaveAttribute(
+        'src',
+        expect.stringContaining('revision=4'),
+      ),
+    );
   } finally {
     encode.mockRestore();
     canvas.mockRestore();
@@ -571,9 +627,7 @@ it('does not offer publishing for a menu item that cannot be sold', () => {
 it('explains that publishing needs a storefront terminal', () => {
   withMenu(listing, '');
   mount(<ProductsPage />, '/menu');
-  expect(
-    screen.queryByRole('button', { name: 'เปิดเมนู ข้าวผัด' }),
-  ).toBeNull();
+  expect(screen.queryByRole('button', { name: 'เปิดเมนู ข้าวผัด' })).toBeNull();
   expect(screen.getByRole('status')).toHaveTextContent(
     'เลือกเครื่องขายของหน้าร้านออนไลน์ก่อน',
   );
@@ -587,9 +641,7 @@ it('hides storefront publishing without storefront permission', () => {
   expect(
     screen.queryByRole('columnheader', { name: 'หน้าร้านออนไลน์' }),
   ).toBeNull();
-  expect(
-    screen.queryByRole('button', { name: /เปิดเมนู|ปิดเมนู/ }),
-  ).toBeNull();
+  expect(screen.queryByRole('button', { name: /เปิดเมนู|ปิดเมนู/ })).toBeNull();
 });
 it('hides taxonomy management for a role without its specific permission', () => {
   mocks.can.mockReturnValue(false);
@@ -605,7 +657,9 @@ it('creates a category from a dialog and returns focus to the add button', async
   const dialog = screen.getByRole('dialog', { name: 'เพิ่มหมวดหมู่' });
   const name = within(dialog).getByRole('textbox', { name: 'ชื่อหมวดหมู่' });
   fireEvent.change(name, { target: { value: 'ของหวาน' } });
-  fireEvent.click(within(dialog).getByRole('button', { name: 'บันทึกหมวดหมู่' }));
+  fireEvent.click(
+    within(dialog).getByRole('button', { name: 'บันทึกหมวดหมู่' }),
+  );
 
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   expect(mocks.request).toHaveBeenCalledWith('/categories', 'POST', {
@@ -618,9 +672,11 @@ it('creates a category from a dialog and returns focus to the add button', async
   expect(mocks.refresh).toHaveBeenCalledTimes(1);
   expect(trigger).toHaveFocus();
   fireEvent.click(trigger);
-  expect(within(screen.getByRole('dialog')).getByRole('textbox', {
-    name: 'ชื่อหมวดหมู่',
-  })).toHaveValue('');
+  expect(
+    within(screen.getByRole('dialog')).getByRole('textbox', {
+      name: 'ชื่อหมวดหมู่',
+    }),
+  ).toHaveValue('');
 });
 it('edits a category in a dialog and keeps changes available after a save failure', async () => {
   const category = {
@@ -634,7 +690,8 @@ it('edits a category in a dialog and keeps changes available after a save failur
   mocks.query.mockReturnValue({
     data: { items: [category], total: 1, page: 1, page_size: 20 },
   });
-  mocks.request.mockReset()
+  mocks.request
+    .mockReset()
     .mockRejectedValueOnce(new Error('บันทึกไม่สำเร็จ'))
     .mockResolvedValueOnce(category);
 

@@ -296,7 +296,9 @@ it('provides the reference footer without a duplicate language selector', () => 
     'ติดตามเรา',
   ])
     expect(footer.getByRole('heading', { name })).toBeVisible();
-  expect(footer.queryByRole('link', { name: 'นโยบายความเป็นส่วนตัว' })).not.toBeInTheDocument();
+  expect(
+    footer.queryByRole('link', { name: 'นโยบายความเป็นส่วนตัว' }),
+  ).not.toBeInTheDocument();
   expect(footer.getByRole('link', { name: 'สมัครร้านค้า' })).toHaveAttribute(
     'href',
     '/merchants',

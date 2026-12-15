@@ -221,9 +221,10 @@ it('combines directory filters and resets pagination when filters change', () =>
   fireEvent.click(filters.getByRole('button', { name: 'เปิดร้าน' }));
   fireEvent.click(filters.getByRole('button', { name: 'มีจัดส่ง' }));
   expect(headings()).toEqual(['Shop 0']);
-  expect(
-    filters.getByRole('button', { name: 'เปิดร้าน' }),
-  ).toHaveAttribute('aria-pressed', 'true');
+  expect(filters.getByRole('button', { name: 'เปิดร้าน' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 });
 
 it('switches the directory layout without changing the filters or page', () => {

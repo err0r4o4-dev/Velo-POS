@@ -63,9 +63,10 @@ it('uses the public header and footer without clearing the directory filters', (
   const navigation = within(
     header.getByRole('navigation', { name: 'เมนูหน้าร้านลูกค้า' }),
   );
-  expect(
-    navigation.getByRole('link', { name: 'หน้าแรก' }),
-  ).toHaveAttribute('href', '/');
+  expect(navigation.getByRole('link', { name: 'หน้าแรก' })).toHaveAttribute(
+    'href',
+    '/',
+  );
   const footer = within(screen.getByRole('contentinfo'));
   expect(footer.getByRole('link', { name: 'หมวดหมู่อาหาร' })).toHaveAttribute(
     'href',
@@ -181,9 +182,10 @@ it('links every store, including closed ones, to its storefront', async () => {
 it('restores filters from the URL and clears them when no shop matches', async () => {
   view('/shop?filter=open&q=ร้าน');
   expect(await screen.findByText('ไม่พบร้านที่ตรงกับคำค้น')).toBeVisible();
-  expect(
-    screen.getByRole('button', { name: 'เปิดร้าน' }),
-  ).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: 'เปิดร้าน' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   fireEvent.click(screen.getByRole('button', { name: 'ล้างตัวกรอง' }));
   expect(screen.getByRole('heading', { name: 'ร้านพัก' })).toBeVisible();
   expect(screen.getByRole('searchbox', { name: 'ค้นหาร้าน' })).toHaveValue(

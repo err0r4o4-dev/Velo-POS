@@ -68,9 +68,14 @@ function NavigationSubmenu({
   const { pathname } = useLocation();
   const { localize } = useLanguage();
   const id = useId();
-  const [override, setOverride] = useState<{ pathname: string; expanded: boolean }>();
+  const [override, setOverride] = useState<{
+    pathname: string;
+    expanded: boolean;
+  }>();
   const destinations = [item, ...submenu.destinations];
-  const active = destinations.some((destination) => destination.to === activePath);
+  const active = destinations.some(
+    (destination) => destination.to === activePath,
+  );
   const expanded = override?.pathname === pathname ? override.expanded : active;
   const Icon = pathIcons[item.to] ?? icons[item.icon];
 

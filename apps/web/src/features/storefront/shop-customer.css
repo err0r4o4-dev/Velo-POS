@@ -515,7 +515,9 @@
   pointer-events: none;
 }
 
-.shop-cart-page .shop-payment-option-indicator > input[type='radio']:focus-visible {
+.shop-cart-page
+  .shop-payment-option-indicator
+  > input[type='radio']:focus-visible {
   outline: none;
 }
 

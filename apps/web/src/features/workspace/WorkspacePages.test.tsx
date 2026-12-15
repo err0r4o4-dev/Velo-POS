@@ -414,15 +414,11 @@ it('defaults to all dates and sends Bangkok bounds for a chosen month or year', 
   expect(
     await screen.findByText('฿206.00', { selector: 'strong' }),
   ).toBeVisible();
-  expect(
-    screen.getByRole('heading', { name: 'ยอดขายรายปี' }),
-  ).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'ยอดขายรายปี' })).toBeVisible();
   expect(
     screen.getByText('2026', { selector: '.dashboard-peak-hour' }),
   ).toBeVisible();
-  const yearlyDetails = screen
-    .getByText('ดูข้อมูลรายปี')
-    .closest('details');
+  const yearlyDetails = screen.getByText('ดูข้อมูลรายปี').closest('details');
   yearlyDetails?.setAttribute('open', '');
   expect(
     within(screen.getByRole('row', { name: '2025 ฿51.50' })).getByText(
@@ -453,12 +449,8 @@ it('defaults to all dates and sends Bangkok bounds for a chosen month or year', 
   expect(
     await screen.findByText('฿103.00', { selector: 'strong' }),
   ).toBeVisible();
-  expect(
-    screen.getByRole('heading', { name: 'ยอดขายรายวัน' }),
-  ).toBeVisible();
-  const dailyDetails = screen
-    .getByText('ดูข้อมูลรายวัน')
-    .closest('details');
+  expect(screen.getByRole('heading', { name: 'ยอดขายรายวัน' })).toBeVisible();
+  const dailyDetails = screen.getByText('ดูข้อมูลรายวัน').closest('details');
   dailyDetails?.setAttribute('open', '');
   expect(within(dailyDetails!).getAllByRole('row')).toHaveLength(32);
   expect(
@@ -472,9 +464,7 @@ it('defaults to all dates and sends Bangkok bounds for a chosen month or year', 
   expect(
     await screen.findByText('฿154.50', { selector: 'strong' }),
   ).toBeVisible();
-  expect(
-    screen.getByRole('heading', { name: 'ยอดขายรายเดือน' }),
-  ).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'ยอดขายรายเดือน' })).toBeVisible();
   const monthlyDetails = screen
     .getByText('ดูข้อมูลรายเดือน')
     .closest('details');

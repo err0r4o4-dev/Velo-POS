@@ -90,18 +90,33 @@ export function HelpPage() {
     ? activeCategory
     : 'all';
 
-  function navigateCategories(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+  function navigateCategories(
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) {
     const last = categories.length - 1;
-    const next = event.key === 'ArrowRight' ? (index === last ? 0 : index + 1)
-      : event.key === 'ArrowLeft' ? (index === 0 ? last : index - 1)
-      : event.key === 'Home' ? 0
-      : event.key === 'End' ? last
-      : index;
+    const next =
+      event.key === 'ArrowRight'
+        ? index === last
+          ? 0
+          : index + 1
+        : event.key === 'ArrowLeft'
+          ? index === 0
+            ? last
+            : index - 1
+          : event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? last
+              : index;
     if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
     setActiveCategory(categories[next].key);
-    event.currentTarget.parentElement
-      ?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+    const tabs =
+      event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
+        '[role="tab"]',
+      );
+    tabs?.[next]?.focus();
   }
 
   const guides: GuideItem[] = useMemo(
@@ -355,7 +370,9 @@ export function HelpPage() {
       <header className="page-heading sales-page-heading">
         <div className="sales-heading-main">
           <div>
-            <h1 tabIndex={-1}>{t(isGuest ? 'help.guestTitle' : 'help.title')}</h1>
+            <h1 tabIndex={-1}>
+              {t(isGuest ? 'help.guestTitle' : 'help.title')}
+            </h1>
             <p>{t(isGuest ? 'help.guestDescription' : 'help.description')}</p>
           </div>
         </div>
@@ -432,134 +449,136 @@ export function HelpPage() {
         aria-labelledby={`help-category-${selectedCategory}`}
         tabIndex={0}
       >
-      {/* Quick Shortcuts (only when not searching and on 'all' tab) */}
-      {!normalizedQuery && selectedCategory === 'all' && (
-        <section
-          className="help-quick-section"
-          aria-labelledby="help-quick-title"
-        >
-          <h2 id="help-quick-title" className="help-section-title">
-            <Store size={20} className="help-icon" aria-hidden="true" />
-            {t(
-              isGuest
-                ? 'help.guestQuickActionsTitle'
-                : 'help.quickActionsTitle',
-            )}
-          </h2>
-          <div className="help-quick-grid">
-            {quickShortcuts.map(({ to, icon: Icon, titleKey, descKey }) => (
-              <Link key={to} to={to} className="help-quick-card">
-                <div className="help-quick-icon-wrap" aria-hidden="true">
-                  <Icon size={22} />
-                </div>
-                <h3>{t(titleKey)}</h3>
-                <p>{t(descKey)}</p>
-                <span className="help-quick-action-link">
-                  <ArrowRight size={15} aria-hidden="true" />
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+        {/* Quick Shortcuts (only when not searching and on 'all' tab) */}
+        {!normalizedQuery && selectedCategory === 'all' && (
+          <section
+            className="help-quick-section"
+            aria-labelledby="help-quick-title"
+          >
+            <h2 id="help-quick-title" className="help-section-title">
+              <Store size={20} className="help-icon" aria-hidden="true" />
+              {t(
+                isGuest
+                  ? 'help.guestQuickActionsTitle'
+                  : 'help.quickActionsTitle',
+              )}
+            </h2>
+            <div className="help-quick-grid">
+              {quickShortcuts.map(({ to, icon: Icon, titleKey, descKey }) => (
+                <Link key={to} to={to} className="help-quick-card">
+                  <div className="help-quick-icon-wrap" aria-hidden="true">
+                    <Icon size={22} />
+                  </div>
+                  <h3>{t(titleKey)}</h3>
+                  <p>{t(descKey)}</p>
+                  <span className="help-quick-action-link">
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
-      {/* Guides Grid */}
-      {filteredGuides.length > 0 && (
-        <div className="help-guide-grid help-grid">
-          {filteredGuides.map((guide) => {
-            const Icon = guide.icon;
-            return (
-              <article
-                id={guide.id}
-                key={guide.id}
-                className="help-guide-card card"
-              >
-                <div className="help-guide-card-icon" aria-hidden="true">
-                  <Icon size={24} className="help-icon" />
-                </div>
-                <h2>{t(guide.titleKey)}</h2>
-                <p>{t(guide.bodyKey)}</p>
-                {guide.secondaryBodyKey && <p>{t(guide.secondaryBodyKey)}</p>}
-
-                {guide.steps && guide.steps.length > 0 && (
-                  <ul className="help-steps-list">
-                    {guide.steps.map((stepKey, idx) => (
-                      <li key={idx} className="help-step-item">
-                        <CheckCircle2
-                          size={15}
-                          className="help-step-bullet"
-                          aria-hidden="true"
-                        />
-                        <span>{t(stepKey)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </article>
-            );
-          })}
-        </div>
-      )}
-
-      {/* FAQs Section */}
-      {filteredFaqs.length > 0 && (
-        <section className="help-faq-section" aria-labelledby="help-faq-title">
-          <h2 id="help-faq-title" className="help-section-title">
-            <HelpCircle size={20} className="help-icon" aria-hidden="true" />
-            {t('help.faqSectionTitle')}
-          </h2>
-          <div className="help-faq-list">
-            {filteredFaqs.map((faq) => {
-              const isOpen = openFaqs[faq.id] ?? hash === `#${faq.id}`;
+        {/* Guides Grid */}
+        {filteredGuides.length > 0 && (
+          <div className="help-guide-grid help-grid">
+            {filteredGuides.map((guide) => {
+              const Icon = guide.icon;
               return (
-                <div
-                  id={faq.id}
-                  key={faq.id}
-                  className={`help-faq-item ${isOpen ? 'open' : ''}`}
+                <article
+                  id={guide.id}
+                  key={guide.id}
+                  className="help-guide-card card"
                 >
-                  <button
-                    type="button"
-                    className="help-faq-trigger"
-                    aria-expanded={isOpen}
-                    aria-controls={`${faq.id}-answer`}
-                    onClick={() => toggleFaq(faq.id)}
-                  >
-                    <span>{t(faq.questionKey)}</span>
-                    <ChevronDown
-                      size={18}
-                      className="help-faq-chevron"
-                      aria-hidden="true"
-                    />
-                  </button>
-                  {isOpen && (
-                    <div
-                      id={`${faq.id}-answer`}
-                      className="help-faq-answer"
-                      role="region"
-                    >
-                      <p>{t(faq.answerKey)}</p>
-                    </div>
+                  <div className="help-guide-card-icon" aria-hidden="true">
+                    <Icon size={24} className="help-icon" />
+                  </div>
+                  <h2>{t(guide.titleKey)}</h2>
+                  <p>{t(guide.bodyKey)}</p>
+                  {guide.secondaryBodyKey && <p>{t(guide.secondaryBodyKey)}</p>}
+
+                  {guide.steps && guide.steps.length > 0 && (
+                    <ul className="help-steps-list">
+                      {guide.steps.map((stepKey, idx) => (
+                        <li key={idx} className="help-step-item">
+                          <CheckCircle2
+                            size={15}
+                            className="help-step-bullet"
+                            aria-hidden="true"
+                          />
+                          <span>{t(stepKey)}</span>
+                        </li>
+                      ))}
+                    </ul>
                   )}
-                </div>
+                </article>
               );
             })}
           </div>
-        </section>
-      )}
+        )}
 
-      {/* Empty State when search returns 0 */}
-      {totalResultsCount === 0 && (
-        <div className="help-empty-state">
-          <HelpCircle
-            size={36}
-            style={{ color: 'var(--text-tertiary)' }}
-            aria-hidden="true"
-          />
-          <h3>{t('help.noResults')}</h3>
-          <p>{t('help.noResultsHint')}</p>
-        </div>
-      )}
+        {/* FAQs Section */}
+        {filteredFaqs.length > 0 && (
+          <section
+            className="help-faq-section"
+            aria-labelledby="help-faq-title"
+          >
+            <h2 id="help-faq-title" className="help-section-title">
+              <HelpCircle size={20} className="help-icon" aria-hidden="true" />
+              {t('help.faqSectionTitle')}
+            </h2>
+            <div className="help-faq-list">
+              {filteredFaqs.map((faq) => {
+                const isOpen = openFaqs[faq.id] ?? hash === `#${faq.id}`;
+                return (
+                  <div
+                    id={faq.id}
+                    key={faq.id}
+                    className={`help-faq-item ${isOpen ? 'open' : ''}`}
+                  >
+                    <button
+                      type="button"
+                      className="help-faq-trigger"
+                      aria-expanded={isOpen}
+                      aria-controls={`${faq.id}-answer`}
+                      onClick={() => toggleFaq(faq.id)}
+                    >
+                      <span>{t(faq.questionKey)}</span>
+                      <ChevronDown
+                        size={18}
+                        className="help-faq-chevron"
+                        aria-hidden="true"
+                      />
+                    </button>
+                    {isOpen && (
+                      <div
+                        id={`${faq.id}-answer`}
+                        className="help-faq-answer"
+                        role="region"
+                      >
+                        <p>{t(faq.answerKey)}</p>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
+        {/* Empty State when search returns 0 */}
+        {totalResultsCount === 0 && (
+          <div className="help-empty-state">
+            <HelpCircle
+              size={36}
+              style={{ color: 'var(--text-tertiary)' }}
+              aria-hidden="true"
+            />
+            <h3>{t('help.noResults')}</h3>
+            <p>{t('help.noResultsHint')}</p>
+          </div>
+        )}
       </div>
 
       {/* Support Card */}

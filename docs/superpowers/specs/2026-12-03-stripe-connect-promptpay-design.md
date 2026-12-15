@@ -58,11 +58,11 @@ Approved rules this design implements, not reopens:
 
 ## Approaches considered
 
-| Approach | Trade-off | Decision |
-| --- | --- | --- |
-| Connect direct charges on Standard-equivalent accounts (owner picked) | Money settles on the restaurant's account; we store only `acct_…`; one Connect webhook for all restaurants. Needs Connect enabled and approved on the platform account. | **Chosen** |
-| Each restaurant pastes its own secret key into setup | No Connect approval needed, but SmartPOS must store every restaurant's live secret key, and each restaurant configures its own webhook. | Rejected: key-custody risk. |
-| Destination charges / Express accounts | Simpler fee collection, but charges and balances live on the platform account first. | Rejected: violates VLP-004 custody rule. |
+| Approach                                                              | Trade-off                                                                                                                                                               | Decision                                 |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Connect direct charges on Standard-equivalent accounts (owner picked) | Money settles on the restaurant's account; we store only `acct_…`; one Connect webhook for all restaurants. Needs Connect enabled and approved on the platform account. | **Chosen**                               |
+| Each restaurant pastes its own secret key into setup                  | No Connect approval needed, but SmartPOS must store every restaurant's live secret key, and each restaurant configures its own webhook.                                 | Rejected: key-custody risk.              |
+| Destination charges / Express accounts                                | Simpler fee collection, but charges and balances live on the platform account first.                                                                                    | Rejected: violates VLP-004 custody rule. |
 
 Earlier rejected providers: KBank direct QR API (companies only), Omise
 (new adapter from scratch), static PromptPay QR from a phone number (no
@@ -191,11 +191,11 @@ or reconciliation confirms it.
 
 ### 5. Configuration and modes
 
-| Variable | Purpose |
-| --- | --- |
-| `STRIPE_PLATFORM_SECRET_KEY` | Platform key (`sk_test_` or `sk_live_`). Replaces `STRIPE_TEST_SECRET_KEY` for this flow. |
-| `STRIPE_CONNECT_WEBHOOK_SECRET` | Signing secret of the `connect=true` endpoint. |
-| `STRIPE_PAYMENTS_MODE` | `off` (default), `test`, or `live`. Must agree with the key prefix. |
+| Variable                        | Purpose                                                                                   |
+| ------------------------------- | ----------------------------------------------------------------------------------------- |
+| `STRIPE_PLATFORM_SECRET_KEY`    | Platform key (`sk_test_` or `sk_live_`). Replaces `STRIPE_TEST_SECRET_KEY` for this flow. |
+| `STRIPE_CONNECT_WEBHOOK_SECRET` | Signing secret of the `connect=true` endpoint.                                            |
+| `STRIPE_PAYMENTS_MODE`          | `off` (default), `test`, or `live`. Must agree with the key prefix.                       |
 
 - `test` is allowed in `development`. `live` is refused in `development` and
   requires an HTTPS `PUBLIC_ORIGIN`. Startup fails, without echoing values,

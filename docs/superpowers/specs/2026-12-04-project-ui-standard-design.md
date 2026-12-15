@@ -40,13 +40,13 @@ implementation, reconcile this inventory with the router and record each
 in-scope rendered route, shared template, and redirect target in the
 verification matrix. Verify in-scope aliases and redirects at their destination.
 
-| Order | Pages | Pattern |
-| --- | --- | --- |
-| 1 | Menu list, categories, units, menu details, add and edit | Menu as the reference for Filter bar and tables; keep status dropdown, search and row numbering. Details and editors use clear sections and actions. |
-| 2 | Workspace entry, dashboard, orders and order details, sales and sale details, receipts, refunds and refund details | Shared management shell. Use tables for records, filters where useful, and summary/detail layouts for individual records. |
-| 3 | Restaurant setup, settings, tables and QR management, storefront settings, payment settings | Group fields by task. Keep labels, validation and recovery near the affected input. |
-| 4 | Staff operations | Skipped. Keep the existing appearance and behavior. |
-| 5 | Landing, FAQ, table QR, shop directory and shop, cart, checkout, tracking | Use public page layouts and product cards for discovery, and focused layouts for payment and tracking. |
+| Order | Pages                                                                                                              | Pattern                                                                                                                                              |
+| ----- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | Menu list, categories, units, menu details, add and edit                                                           | Menu as the reference for Filter bar and tables; keep status dropdown, search and row numbering. Details and editors use clear sections and actions. |
+| 2     | Workspace entry, dashboard, orders and order details, sales and sale details, receipts, refunds and refund details | Shared management shell. Use tables for records, filters where useful, and summary/detail layouts for individual records.                            |
+| 3     | Restaurant setup, settings, tables and QR management, storefront settings, payment settings                        | Group fields by task. Keep labels, validation and recovery near the affected input.                                                                  |
+| 4     | Staff operations                                                                                                   | Skipped. Keep the existing appearance and behavior.                                                                                                  |
+| 5     | Landing, FAQ, table QR, shop directory and shop, cart, checkout, tracking                                          | Use public page layouts and product cards for discovery, and focused layouts for payment and tracking.                                               |
 
 ## Acceptance and verification
 

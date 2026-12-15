@@ -103,14 +103,19 @@
     gap: var(--space-2);
   }
 
-  .management-record-page.sales-page > .sales-kpi-grid:not(.no-print) .sales-kpi-card {
+  .management-record-page.sales-page
+    > .sales-kpi-grid:not(.no-print)
+    .sales-kpi-card {
     padding: var(--space-3);
   }
 
-  .management-record-page.sales-page > .sales-kpi-grid:not(.no-print) .sales-kpi-icon {
+  .management-record-page.sales-page
+    > .sales-kpi-grid:not(.no-print)
+    .sales-kpi-icon {
     display: none;
   }
-  .management-record-page.online-admin .sales-table-card:has(.management-record-filters) {
+  .management-record-page.online-admin
+    .sales-table-card:has(.management-record-filters) {
     padding-inline: var(--space-2);
   }
 

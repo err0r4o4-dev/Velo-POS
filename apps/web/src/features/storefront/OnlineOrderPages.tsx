@@ -967,8 +967,12 @@ function OrderActions({
             }
           >
             {order.fulfillment === 'DELIVERY'
-              ? language === 'th' ? 'สำเร็จ' : 'Complete delivery'
-              : language === 'th' ? 'ส่งมอบและปิดยอด' : 'Hand over and settle'}
+              ? language === 'th'
+                ? 'สำเร็จ'
+                : 'Complete delivery'
+              : language === 'th'
+                ? 'ส่งมอบและปิดยอด'
+                : 'Hand over and settle'}
           </Button>
         )}
       {!cash &&

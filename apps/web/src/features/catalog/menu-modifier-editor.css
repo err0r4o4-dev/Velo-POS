@@ -69,7 +69,9 @@ fieldset.menu-modifier-editor > legend {
   min-height: 44px;
 }
 
-.menu-modifier-editor-fields .menu-modifier-editor-check input[type='checkbox'] {
+.menu-modifier-editor-fields
+  .menu-modifier-editor-check
+  input[type='checkbox'] {
   flex: none;
   inline-size: 1.125rem;
   block-size: 1.125rem;

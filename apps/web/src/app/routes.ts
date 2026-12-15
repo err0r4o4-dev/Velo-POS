@@ -71,9 +71,7 @@ const managementItems: NavigationItem[] = [
     permission: 'catalog.read',
     submenu: {
       label: 'จัดการเมนู',
-      destinations: [
-        { to: paths.menuCategories, label: 'หมวดหมู่' },
-      ],
+      destinations: [{ to: paths.menuCategories, label: 'หมวดหมู่' }],
     },
   },
   {

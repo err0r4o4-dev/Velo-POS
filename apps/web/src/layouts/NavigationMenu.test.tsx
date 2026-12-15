@@ -90,21 +90,12 @@ it('renders clean divider zones with only the menu disclosure', () => {
   const zone0Links = within(zones[0] as HTMLElement)
     .getAllByRole('link')
     .map((el) => el.textContent);
-  expect(zone0Links).toEqual([
-    'ภาพรวม',
-    'ออเดอร์และคิว',
-    'หน้าจอคิวอาหาร',
-  ]);
+  expect(zone0Links).toEqual(['ภาพรวม', 'ออเดอร์และคิว', 'หน้าจอคิวอาหาร']);
 
   const zone1Links = within(zones[1] as HTMLElement)
     .getAllByRole('link')
     .map((el) => el.textContent);
-  expect(zone1Links).toEqual([
-    'โต๊ะและ QR',
-    'ยอดขาย',
-    'ใบเสร็จ',
-    'คืนเงิน',
-  ]);
+  expect(zone1Links).toEqual(['โต๊ะและ QR', 'ยอดขาย', 'ใบเสร็จ', 'คืนเงิน']);
 
   const zone2Links = within(zones[2] as HTMLElement)
     .getAllByRole('link')
@@ -244,7 +235,8 @@ it('keeps online orders and removes the counter and preview links', () => {
     screen.queryByRole('link', { name: 'รับออเดอร์หน้าร้าน' }),
   ).not.toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'ออเดอร์และคิว' })).toHaveAttribute(
-    'href', '/orders',
+    'href',
+    '/orders',
   );
 });
 

@@ -225,12 +225,12 @@ What it does:
 
 Configuration (server only; agents do not read or edit `.env`):
 
-| Variable                        | Value                                                          |
-| ------------------------------- | -------------------------------------------------------------- |
-| `STRIPE_PAYMENTS_MODE`          | `off` (default), `test`, or `live` (not authorized)            |
-| `STRIPE_PLATFORM_SECRET_KEY`    | Platform key; `sk_test_` for `test`, `sk_live_` only for live  |
-| `STRIPE_CONNECT_WEBHOOK_SECRET` | Signing secret of the Connect webhook endpoint                 |
-| `PUBLIC_ORIGIN`                 | Return origin; live mode requires HTTPS                        |
+| Variable                        | Value                                                         |
+| ------------------------------- | ------------------------------------------------------------- |
+| `STRIPE_PAYMENTS_MODE`          | `off` (default), `test`, or `live` (not authorized)           |
+| `STRIPE_PLATFORM_SECRET_KEY`    | Platform key; `sk_test_` for `test`, `sk_live_` only for live |
+| `STRIPE_CONNECT_WEBHOOK_SECRET` | Signing secret of the Connect webhook endpoint                |
+| `PUBLIC_ORIGIN`                 | Return origin; live mode requires HTTPS                       |
 
 Defence-in-depth note: system refund evidence is written in a transaction that
 sets `app.system_actor='connect_refund_webhook'`. This marks intent so other

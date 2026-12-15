@@ -287,7 +287,9 @@ async function recordsAPI(
 }
 
 for (const width of [360, 390, 768, 1280]) {
-  test(`management routes keep records readable at ${width}px`, async ({ page }, info) => {
+  test(`management routes keep records readable at ${width}px`, async ({
+    page,
+  }, info) => {
     const requests = await recordsAPI(page);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
@@ -303,13 +305,25 @@ for (const width of [360, 390, 768, 1280]) {
       await page.goto(path);
       if (path === '/workspace') await expect(page).toHaveURL(/\/dashboard$/);
       const main = page.getByRole('main');
-      await expect(main.getByText(sample, { exact: false }).first()).toBeVisible();
+      await expect(
+        main.getByText(sample, { exact: false }).first(),
+      ).toBeVisible();
       if (path === '/refunds') {
-        await expect(main.getByText('617.25 THB', { exact: true })).toBeInViewport({ ratio: 1 });
+        await expect(
+          main.getByText('617.25 THB', { exact: true }),
+        ).toBeInViewport({ ratio: 1 });
       }
-      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        )
+        .toBe(true);
       if (width === 360) await expectNoOverflowAt125PercentText(page);
-      await page.screenshot({ path: info.outputPath(path.slice(1).replaceAll('/', '-') + '.png') });
+      await page.screenshot({
+        path: info.outputPath(path.slice(1).replaceAll('/', '-') + '.png'),
+      });
     }
     expect(errors).toEqual([]);
     expect(requests.every(({ method }) => method === 'GET')).toBe(true);

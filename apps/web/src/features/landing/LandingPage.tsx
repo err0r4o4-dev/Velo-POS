@@ -408,7 +408,9 @@ function RecommendedShops() {
   const { state } = useAuth();
   const scope = useInterestScope();
   const isAuthenticated = state.status === 'authenticated';
-  const sectionTitle = isAuthenticated ? t('landing.recommendedTitle') : t('landing.recommendedTitle');
+  const sectionTitle = isAuthenticated
+    ? t('landing.recommendedTitle')
+    : t('landing.recommendedTitle');
   const directory = useShopDirectory(!isAuthenticated);
   // Directory favorites have a separate key from the product favorites of any shop.
   const saved = useShopFavorites(':directory');

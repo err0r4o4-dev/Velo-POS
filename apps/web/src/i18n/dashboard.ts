@@ -148,8 +148,7 @@ export const dashboard = defineMessages({
     monthlyDescription:
       'Completed bills in the selected period, grouped by month of year · Thailand time',
     yearlySales: 'Yearly sales',
-    yearlyDescription:
-      'All completed bills, grouped by year · Thailand time',
+    yearlyDescription: 'All completed bills, grouped by year · Thailand time',
     salesAmount: 'Sales',
     billCount: 'Bills',
     hour: 'Hour',

@@ -1,11 +1,6 @@
 import { useLanguage } from '../../app/language';
 import type { ReactNode } from 'react';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Layers,
-  Package,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, Layers, Package } from 'lucide-react';
 import { WorkspaceLink as Link } from '../../app/WorkspaceNavigation';
 import { Button, Loading } from '../../components/ui/primitives';
 import { StandardPageHeader } from '../../components/ui/StandardPage';

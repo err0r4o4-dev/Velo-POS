@@ -786,18 +786,44 @@ COMMIT;`,
       "SELECT count(*) FROM pg_trigger WHERE tgname IN ('storefront_tracking_order_updated','storefront_tracking_payment_updated') AND NOT tgisinternal",
     );
   run('docker', migrationArgs(upgradeDatabase, 'goto', '67'));
-  if (version() !== '67|f' || trackingTriggers() !== '2' || connectSnapshot() !== beforeCash)
-    throw new Error('Migration 67 did not install the tracking triggers cleanly.');
+  if (
+    version() !== '67|f' ||
+    trackingTriggers() !== '2' ||
+    connectSnapshot() !== beforeCash
+  )
+    throw new Error(
+      'Migration 67 did not install the tracking triggers cleanly.',
+    );
   run('docker', migrationArgs(upgradeDatabase, 'goto', '68'));
-  if (version() !== '68|f' || trackingTriggers() !== '2' || connectSnapshot() !== beforeCash)
-    throw new Error('Migration 68 did not preserve the existing order history.');
+  if (
+    version() !== '68|f' ||
+    trackingTriggers() !== '2' ||
+    connectSnapshot() !== beforeCash
+  )
+    throw new Error(
+      'Migration 68 did not preserve the existing order history.',
+    );
   run('docker', migrationArgs(upgradeDatabase, 'goto', '67'));
-  if (version() !== '67|f' || trackingTriggers() !== '2' || connectSnapshot() !== beforeCash)
-    throw new Error('Migration 68 did not roll back cleanly before any completed delivery.');
+  if (
+    version() !== '67|f' ||
+    trackingTriggers() !== '2' ||
+    connectSnapshot() !== beforeCash
+  )
+    throw new Error(
+      'Migration 68 did not roll back cleanly before any completed delivery.',
+    );
   run('docker', migrationArgs(upgradeDatabase, 'goto', '66'));
-  if (version() !== '66|f' || trackingTriggers() !== '0' || connectSnapshot() !== beforeCash)
-    throw new Error('Migration 67 rollback did not remove the tracking triggers cleanly.');
-  console.log('PASS: migration 67 adds and removes tracking triggers without changing order history.');
+  if (
+    version() !== '66|f' ||
+    trackingTriggers() !== '0' ||
+    connectSnapshot() !== beforeCash
+  )
+    throw new Error(
+      'Migration 67 rollback did not remove the tracking triggers cleanly.',
+    );
+  console.log(
+    'PASS: migration 67 adds and removes tracking triggers without changing order history.',
+  );
   sql(
     upgradeDatabase,
     `BEGIN;
@@ -948,21 +974,42 @@ COMMIT;`,
   console.log(
     'PASS: selected integration acceptance cases completed without skips.',
   );
-  const completedDeliveries = () => sql(database, "SELECT count(*) FROM online_orders WHERE fulfillment='DELIVERY' AND status='COMPLETED'");
+  const completedDeliveries = () =>
+    sql(
+      database,
+      "SELECT count(*) FROM online_orders WHERE fulfillment='DELIVERY' AND status='COMPLETED'",
+    );
   const completedBeforeRollback = completedDeliveries();
   if (completedBeforeRollback !== '0') {
     let refusal = '';
     try {
-      sql(database, readFileSync(new URL('../database/migrations/000068_store_delivery_completion.down.sql', import.meta.url), 'utf8'));
+      sql(
+        database,
+        readFileSync(
+          new URL(
+            '../database/migrations/000068_store_delivery_completion.down.sql',
+            import.meta.url,
+          ),
+          'utf8',
+        ),
+      );
     } catch (error) {
       refusal = error.message;
     }
-    if (!refusal.includes('cannot roll back while completed delivery orders exist') ||
-        completedDeliveries() !== completedBeforeRollback ||
-        sql(database, 'SELECT version,dirty FROM schema_migrations') !== '68|f') {
-      throw new Error('Migration 68 rollback did not preserve completed delivery history.');
+    if (
+      !refusal.includes(
+        'cannot roll back while completed delivery orders exist',
+      ) ||
+      completedDeliveries() !== completedBeforeRollback ||
+      sql(database, 'SELECT version,dirty FROM schema_migrations') !== '68|f'
+    ) {
+      throw new Error(
+        'Migration 68 rollback did not preserve completed delivery history.',
+      );
     }
-    console.log('PASS: migration 68 refuses to roll back completed deliveries.');
+    console.log(
+      'PASS: migration 68 refuses to roll back completed deliveries.',
+    );
   }
   const ratingsCount = sql(database, 'SELECT count(*) FROM storefront_ratings');
   if (ratingsCount !== '0') {

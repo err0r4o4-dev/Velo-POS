@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-
 for (const width of [360, 389, 390, 768, 1023, 1024, 1280]) {
   test(`menu uses standard page sizing at ${width}px`, async ({
     page,
@@ -24,11 +23,20 @@ for (const width of [360, 389, 390, 768, 1023, 1024, 1280]) {
     };
     const unexpectedRequests: string[] = [];
     const permissions = [
-      'catalog.read', 'catalog.create', 'catalog.update',
-      'catalog.category.manage', 'catalog.unit.manage',
+      'catalog.read',
+      'catalog.create',
+      'catalog.update',
+      'catalog.category.manage',
+      'catalog.unit.manage',
     ];
     let failDetail = width === 390;
-    let createdFood: { name: string; menu_image?: string; variants: Array<{ sku: string; selling_price: string }> } | undefined;
+    let createdFood:
+      | {
+          name: string;
+          menu_image?: string;
+          variants: Array<{ sku: string; selling_price: string }>;
+        }
+      | undefined;
     let savedToppings: unknown;
     await page.setViewportSize({ width, height: 900 });
     await page.route('**/*', async (route) => {
@@ -38,14 +46,27 @@ for (const width of [360, 389, 390, 768, 1023, 1024, 1280]) {
       if (!url.pathname.startsWith('/api/')) return route.continue();
       const path = url.pathname;
       let data: unknown;
-      if (width === 390 && path.endsWith('/products') && request.method() === 'POST') {
+      if (
+        width === 390 &&
+        path.endsWith('/products') &&
+        request.method() === 'POST'
+      ) {
         createdFood = request.postDataJSON();
-        return route.fulfill({ json: { data: { id: 'new-food', variants: [{ id: 'new-food-variant' }] } } });
+        return route.fulfill({
+          json: {
+            data: { id: 'new-food', variants: [{ id: 'new-food-variant' }] },
+          },
+        });
       }
-      if (width === 390 && path.endsWith('/restaurant/menu/new-food-variant/modifiers')) {
+      if (
+        width === 390 &&
+        path.endsWith('/restaurant/menu/new-food-variant/modifiers')
+      ) {
         if (request.method() === 'PUT') {
           savedToppings = request.postDataJSON();
-          return route.fulfill({ json: { data: { ...request.postDataJSON(), revision: 1 } } });
+          return route.fulfill({
+            json: { data: { ...request.postDataJSON(), revision: 1 } },
+          });
         }
         if (request.method() === 'GET')
           return route.fulfill({ json: { data: { revision: 0, groups: [] } } });
@@ -88,38 +109,36 @@ for (const width of [360, 389, 390, 768, 1023, 1024, 1280]) {
       else if (path.endsWith('/products')) {
         const productPage = Number(url.searchParams.get('page') ?? 1);
         const pageSize = 20;
-        const count = url.searchParams.get('status') === 'ARCHIVED'
-          ? 0
-          : width === 390
-            ? 21
-            : 3;
+        const count =
+          url.searchParams.get('status') === 'ARCHIVED'
+            ? 0
+            : width === 390
+              ? 21
+              : 3;
         const offset = (productPage - 1) * pageSize;
         const search = url.searchParams.get('search') ?? '';
-        const matching = Array.from(
-            { length: count },
-            (_, index) => {
-              const number = index + 1;
-              return {
-                id: number === 1 ? 'menu-item' : `menu-item-${number}`,
-                name:
-                  number === 1
-                    ? 'ข้าวกะเพราไก่กรอบพร้อมไข่ดาวและผักสดจากร้าน'
-                    : number === 2
-                      ? 'ข้าวผัดกุ้ง'
-                      : `เมนูตัวอย่าง ${number}`,
-                category_name: 'อาหารจานหลัก',
-                status: 'ACTIVE',
-                variants: [
-                  {
-                    id: 'regular',
-                    sku: `MENU-${String(number).padStart(3, '0')}`,
-                    selling_price: number === 1 ? '149.00' : '89.00',
-                    currency: 'THB',
-                  },
-                ],
-              };
-            },
-          ).filter((item) => item.name.includes(search));
+        const matching = Array.from({ length: count }, (_, index) => {
+          const number = index + 1;
+          return {
+            id: number === 1 ? 'menu-item' : `menu-item-${number}`,
+            name:
+              number === 1
+                ? 'ข้าวกะเพราไก่กรอบพร้อมไข่ดาวและผักสดจากร้าน'
+                : number === 2
+                  ? 'ข้าวผัดกุ้ง'
+                  : `เมนูตัวอย่าง ${number}`,
+            category_name: 'อาหารจานหลัก',
+            status: 'ACTIVE',
+            variants: [
+              {
+                id: 'regular',
+                sku: `MENU-${String(number).padStart(3, '0')}`,
+                selling_price: number === 1 ? '149.00' : '89.00',
+                currency: 'THB',
+              },
+            ],
+          };
+        }).filter((item) => item.name.includes(search));
         data = {
           items: matching.slice(offset, offset + pageSize),
           total: matching.length,
@@ -128,36 +147,78 @@ for (const width of [360, 389, 390, 768, 1023, 1024, 1280]) {
         };
       } else if (path.endsWith('/products/new-food/image')) {
         if (!createdFood?.menu_image) return route.fulfill({ status: 404 });
-        return route.fulfill({ contentType: 'image/jpeg', body: Buffer.from(createdFood.menu_image, 'base64') });
+        return route.fulfill({
+          contentType: 'image/jpeg',
+          body: Buffer.from(createdFood.menu_image, 'base64'),
+        });
       } else if (path.endsWith('/products/new-food')) {
         data = {
-          id: 'new-food', name: createdFood?.name, status: 'ACTIVE', has_menu_image: !!createdFood?.menu_image,
-          variants: [{ ...createdFood?.variants[0], id: 'new-food-variant', name: 'ปกติ',
-            status: 'ACTIVE', cost_price: '0.00', currency: 'THB', attributes: {} }],
+          id: 'new-food',
+          name: createdFood?.name,
+          status: 'ACTIVE',
+          has_menu_image: !!createdFood?.menu_image,
+          variants: [
+            {
+              ...createdFood?.variants[0],
+              id: 'new-food-variant',
+              name: 'ปกติ',
+              status: 'ACTIVE',
+              cost_price: '0.00',
+              currency: 'THB',
+              attributes: {},
+            },
+          ],
         };
       } else if (path.endsWith('/products/menu-item')) {
         if (failDetail) {
-          return route.fulfill({ status: 503, json: { message: 'Fixture unavailable' } });
+          return route.fulfill({
+            status: 503,
+            json: { message: 'Fixture unavailable' },
+          });
         }
         data = {
-          id: 'menu-item', name: 'ข้าวกะเพราไก่กรอบพร้อมไข่ดาวและผักสดจากร้าน',
-          description: '', category_name: 'อาหารจานหลัก', status: 'ACTIVE',
-          variants: [{ id: 'regular', name: 'ปกติ', sku: 'MENU-001',
-            cost_price: '50.00', selling_price: '149.00', currency: 'THB',
-            status: 'ACTIVE', attributes: {}, base_unit_id: 'unit', revision: 1 }],
+          id: 'menu-item',
+          name: 'ข้าวกะเพราไก่กรอบพร้อมไข่ดาวและผักสดจากร้าน',
+          description: '',
+          category_name: 'อาหารจานหลัก',
+          status: 'ACTIVE',
+          variants: [
+            {
+              id: 'regular',
+              name: 'ปกติ',
+              sku: 'MENU-001',
+              cost_price: '50.00',
+              selling_price: '149.00',
+              currency: 'THB',
+              status: 'ACTIVE',
+              attributes: {},
+              base_unit_id: 'unit',
+              revision: 1,
+            },
+          ],
           revision: 1,
         };
       } else if (path.endsWith('/categories') || path.endsWith('/units')) {
         const isUnit = path.endsWith('/units');
-        const items = url.searchParams.get('status') === 'ARCHIVED' ? [] : [{
-          id: isUnit ? 'unit' : 'cat',
-          name: isUnit ? 'หน่วยนับสำหรับอาหารและเครื่องดื่ม' : 'อาหารและเครื่องดื่มประจำร้าน',
-          description: '', status: 'ACTIVE', code: 'EA',
-          unit_type: 'COUNT', conversion_factor: '1', revision: 1,
-        }];
+        const items =
+          url.searchParams.get('status') === 'ARCHIVED'
+            ? []
+            : [
+                {
+                  id: isUnit ? 'unit' : 'cat',
+                  name: isUnit
+                    ? 'หน่วยนับสำหรับอาหารและเครื่องดื่ม'
+                    : 'อาหารและเครื่องดื่มประจำร้าน',
+                  description: '',
+                  status: 'ACTIVE',
+                  code: 'EA',
+                  unit_type: 'COUNT',
+                  conversion_factor: '1',
+                  revision: 1,
+                },
+              ];
         data = { items, total: items.length, page: 1, page_size: 20 };
-      }
-      else {
+      } else {
         unexpectedRequests.push(path);
         return route.abort();
       }
@@ -168,7 +229,9 @@ for (const width of [360, 389, 390, 768, 1023, 1024, 1280]) {
     const search = menu.getByRole('searchbox', { name: 'ค้นหาชื่อเมนู' });
     await expect(search).toBeVisible();
     await expect(page.getByRole('searchbox')).toHaveCount(1);
-    await expect(menu.getByRole('combobox', { name: 'กรองสถานะ' })).toHaveCount(0);
+    await expect(menu.getByRole('combobox', { name: 'กรองสถานะ' })).toHaveCount(
+      0,
+    );
     const row = menu.getByRole('row').filter({ hasText: '฿149.00' });
     await expect(row).toBeVisible();
     const headers = menu.getByRole('columnheader');
@@ -225,7 +288,12 @@ for (const width of [360, 389, 390, 768, 1023, 1024, 1280]) {
       await expect(nextPageRow.getByRole('cell').first()).toHaveText('21');
       await search.fill('ผัดกุ้ง');
       await search.press('Enter');
-      await expect(menu.getByRole('row', { name: /ข้าวผัดกุ้ง/ }).getByRole('cell').first()).toHaveText('1');
+      await expect(
+        menu
+          .getByRole('row', { name: /ข้าวผัดกุ้ง/ })
+          .getByRole('cell')
+          .first(),
+      ).toHaveText('1');
       await expect(row).toHaveCount(0);
       await search.fill('ไม่ตรงกับเมนู');
       await search.press('Enter');
@@ -246,8 +314,9 @@ for (const width of [360, 389, 390, 768, 1023, 1024, 1280]) {
       const toggle = navigation.getByRole('button', { name: 'จัดการเมนู' });
       const category = navigation.getByRole('link', { name: 'หมวดหมู่' });
       await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-      await expect(navigation.getByRole('link', { name: 'เมนูอาหาร' }))
-        .toHaveAttribute('aria-current', 'page');
+      await expect(
+        navigation.getByRole('link', { name: 'เมนูอาหาร' }),
+      ).toHaveAttribute('aria-current', 'page');
       await page.screenshot({
         path: testInfo.outputPath(`menu-navigation-${width}.png`),
         animations: 'disabled',
@@ -259,7 +328,9 @@ for (const width of [360, 389, 390, 768, 1023, 1024, 1280]) {
       await category.click();
       await expect(page).toHaveURL(/\/menu\/categories$/);
       const main = page.getByRole('main');
-      await expect(main.getByRole('heading', { level: 1, name: 'หมวดหมู่' })).toBeVisible();
+      await expect(
+        main.getByRole('heading', { level: 1, name: 'หมวดหมู่' }),
+      ).toBeVisible();
       await expect(main.getByRole('link', { name: 'หน่วยนับ' })).toHaveCount(0);
       if (mobile) {
         await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -267,7 +338,9 @@ for (const width of [360, 389, 390, 768, 1023, 1024, 1280]) {
         await openDrawer.click();
       }
       await expect(category).toHaveAttribute('aria-current', 'page');
-      await expect(navigation.getByRole('link', { name: 'หน่วยนับ' })).toHaveCount(0);
+      await expect(
+        navigation.getByRole('link', { name: 'หน่วยนับ' }),
+      ).toHaveCount(0);
     }
     if ([360, 390, 768, 1280].includes(width)) {
       for (const [path, title] of [
@@ -278,10 +351,14 @@ for (const width of [360, 389, 390, 768, 1023, 1024, 1280]) {
       ]) {
         await page.goto(path);
         const main = page.getByRole('main');
-        await expect(main.getByRole('heading', { level: 1, name: title })).toBeVisible();
+        await expect(
+          main.getByRole('heading', { level: 1, name: title }),
+        ).toBeVisible();
         if (path.endsWith('/categories')) {
           const region = main.getByRole('region', { name: title });
-          await expect(region.getByRole('row').nth(1).getByRole('cell').first()).toHaveText('1');
+          await expect(
+            region.getByRole('row').nth(1).getByRole('cell').first(),
+          ).toHaveText('1');
           const filter = main.locator('.menu-filter-bar').getByRole('combobox');
           await filter.selectOption('ARCHIVED');
           await expect(region.getByRole('row')).toHaveCount(1);
@@ -289,7 +366,11 @@ for (const width of [360, 389, 390, 768, 1023, 1024, 1280]) {
           await expect(region.getByRole('row')).toHaveCount(2);
           const edit = region.getByRole('button', { name: /^แก้ไข/ });
           await expect(edit).toBeInViewport({ ratio: 1 });
-          expect(await region.evaluate((element) => element.scrollWidth === element.clientWidth)).toBe(true);
+          expect(
+            await region.evaluate(
+              (element) => element.scrollWidth === element.clientWidth,
+            ),
+          ).toBe(true);
         } else if (path === '/menu/menu-item') {
           if (width === 390) {
             const retry = main.getByRole('alert').getByRole('button');
@@ -297,26 +378,58 @@ for (const width of [360, 389, 390, 768, 1023, 1024, 1280]) {
             failDetail = false;
             await retry.click();
           }
-          await expect(main.getByText('149.00 THB', { exact: true })).toBeVisible();
-          await expect(main.getByText('MENU-001', { exact: true })).toHaveCount(0);
-          await expect(main.getByText('ใช้งาน', { exact: true })).toHaveCount(0);
-          await expect(main.getByRole('heading', { name: 'ปกติ' })).toHaveCount(0);
-          await expect(main.getByRole('button', { name: 'เพิ่มพิเศษ', exact: true })).toBeVisible();
+          await expect(
+            main.getByText('149.00 THB', { exact: true }),
+          ).toBeVisible();
+          await expect(main.getByText('MENU-001', { exact: true })).toHaveCount(
+            0,
+          );
+          await expect(main.getByText('ใช้งาน', { exact: true })).toHaveCount(
+            0,
+          );
+          await expect(main.getByRole('heading', { name: 'ปกติ' })).toHaveCount(
+            0,
+          );
+          await expect(
+            main.getByRole('button', { name: 'เพิ่มพิเศษ', exact: true }),
+          ).toBeVisible();
         } else {
           if (path === '/menu/new') {
-            await expect(main.getByRole('heading', { name: 'ข้อมูลเมนู' })).toBeVisible();
+            await expect(
+              main.getByRole('heading', { name: 'ข้อมูลเมนู' }),
+            ).toBeVisible();
             await expect(main.getByLabel('ชื่ออาหาร')).toBeVisible();
-            await expect(main.getByLabel('ราคาขาย (บาท)', { exact: true })).toBeVisible();
-            await expect(main.getByRole('button', { name: 'บันทึกและเพิ่มท็อปปิ้ง' })).toBeVisible();
-            await expect(main.getByLabel('SKU', { exact: true })).toHaveCount(0);
-            await expect(main.getByRole('button', { name: 'บันทึกเมนู' })).toBeVisible();
-            await expect(main.getByLabel('หน่วยนับของตัวเลือกสินค้า')).toHaveCount(0);
+            await expect(
+              main.getByLabel('ราคาขาย (บาท)', { exact: true }),
+            ).toBeVisible();
+            await expect(
+              main.getByRole('button', { name: 'บันทึกและเพิ่มท็อปปิ้ง' }),
+            ).toBeVisible();
+            await expect(main.getByLabel('SKU', { exact: true })).toHaveCount(
+              0,
+            );
+            await expect(
+              main.getByRole('button', { name: 'บันทึกเมนู' }),
+            ).toBeVisible();
+            await expect(
+              main.getByLabel('หน่วยนับของตัวเลือกสินค้า'),
+            ).toHaveCount(0);
           } else {
-            await expect(main.getByRole('heading', { name: 'ข้อมูลสินค้า' })).toBeVisible();
+            await expect(
+              main.getByRole('heading', { name: 'ข้อมูลสินค้า' }),
+            ).toBeVisible();
           }
         }
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-        await page.screenshot({ path: testInfo.outputPath(`${path.replaceAll('/', '-')}-${width}.png`) });
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        ).toBe(true);
+        await page.screenshot({
+          path: testInfo.outputPath(
+            `${path.replaceAll('/', '-')}-${width}.png`,
+          ),
+        });
       }
     }
     if (width === 390) {
@@ -330,8 +443,14 @@ for (const width of [360, 389, 390, 768, 1023, 1024, 1280]) {
       await page.getByLabel('ชื่ออาหาร').fill('ข้าวไข่เจียว');
       await page.getByLabel('ราคาขาย (บาท)', { exact: true }).fill('35.50');
       const photo = page.getByLabel('เลือกรูปอาหาร');
-      await photo.setInputFiles({ name: 'invalid.txt', mimeType: 'text/plain', buffer: Buffer.from('not an image') });
-      await expect(page.getByRole('alert')).toContainText('เลือกรูป JPG, PNG หรือ WebP');
+      await photo.setInputFiles({
+        name: 'invalid.txt',
+        mimeType: 'text/plain',
+        buffer: Buffer.from('not an image'),
+      });
+      await expect(page.getByRole('alert')).toContainText(
+        'เลือกรูป JPG, PNG หรือ WebP',
+      );
       const largePhoto = await page.evaluate(() => {
         const canvas = document.createElement('canvas');
         canvas.width = 2400;
@@ -351,39 +470,66 @@ for (const width of [360, 389, 390, 768, 1023, 1024, 1280]) {
       });
       const original = Buffer.from(largePhoto, 'base64');
       expect(original.length).toBeGreaterThan(1024 * 1024);
-      await photo.setInputFiles({ name: 'food.jpg', mimeType: 'image/jpeg', buffer: original });
+      await photo.setInputFiles({
+        name: 'food.jpg',
+        mimeType: 'image/jpeg',
+        buffer: original,
+      });
       const preview = page.getByRole('img', { name: 'ตัวอย่างรูปอาหาร' });
       await expect(preview).toHaveJSProperty('naturalWidth', 1600);
-      await page.getByRole('button', { name: 'บันทึกและเพิ่มท็อปปิ้ง' }).click();
-      await expect(page.getByRole('button', { name: 'เพิ่มพิเศษ', exact: true }))
-        .toHaveAttribute('aria-expanded', 'true');
-      expect(createdFood?.variants).toEqual([expect.objectContaining({
-        sku: expect.stringMatching(/^MENU-[A-F0-9]{32}$/), selling_price: '35.50',
-      })]);
+      await page
+        .getByRole('button', { name: 'บันทึกและเพิ่มท็อปปิ้ง' })
+        .click();
+      await expect(
+        page.getByRole('button', { name: 'เพิ่มพิเศษ', exact: true }),
+      ).toHaveAttribute('aria-expanded', 'true');
+      expect(createdFood?.variants).toEqual([
+        expect.objectContaining({
+          sku: expect.stringMatching(/^MENU-[A-F0-9]{32}$/),
+          selling_price: '35.50',
+        }),
+      ]);
       const submitted = Buffer.from(createdFood?.menu_image ?? '', 'base64');
       expect(submitted.subarray(0, 3)).toEqual(Buffer.from([0xff, 0xd8, 0xff]));
       expect(submitted.length).toBeLessThanOrEqual(1024 * 1024);
-      await expect(page.getByRole('img', { name: 'ข้าวไข่เจียว' })).toBeVisible();
-      await page.getByRole('button', { name: 'เพิ่มรายการพิเศษ', exact: true }).click();
+      await expect(
+        page.getByRole('img', { name: 'ข้าวไข่เจียว' }),
+      ).toBeVisible();
+      await page
+        .getByRole('button', { name: 'เพิ่มรายการพิเศษ', exact: true })
+        .click();
       await expect(page.getByLabel('ชื่อหัวข้อที่ลูกค้าเห็น')).toBeHidden();
-      await expect(page.getByText('ไม่บังคับ • เลือกได้สูงสุด 1 อย่าง')).toBeVisible();
+      await expect(
+        page.getByText('ไม่บังคับ • เลือกได้สูงสุด 1 อย่าง'),
+      ).toBeVisible();
       await page.getByLabel('ชื่อของเพิ่ม').fill('ไข่ดาว');
       await page.getByLabel('ราคาเพิ่ม (฿)', { exact: true }).fill('10.50');
       await page.getByText('ตั้งค่าการเลือก', { exact: true }).click();
-      await expect(page.getByLabel('ชื่อหัวข้อที่ลูกค้าเห็น')).toHaveValue('เพิ่มพิเศษ');
+      await expect(page.getByLabel('ชื่อหัวข้อที่ลูกค้าเห็น')).toHaveValue(
+        'เพิ่มพิเศษ',
+      );
       await expect(page.getByLabel('ต้องเลือกอย่างน้อย')).toHaveValue('0');
       await expect(page.getByLabel('เลือกได้สูงสุด')).toHaveValue('1');
       await page.getByText('ตั้งค่าการเลือก', { exact: true }).click();
       await page.getByRole('button', { name: 'บันทึกรายการพิเศษ' }).click();
       await expect(page.getByText('บันทึกรายการพิเศษแล้ว')).toBeVisible();
       expect(savedToppings).toEqual({
-        revision: 0, groups: [{
-          label: 'เพิ่มพิเศษ', min_choices: 0, max_choices: 1,
-          options: [{ label: 'ไข่ดาว', extra_price: '10.50', saleable: true }],
-        }],
+        revision: 0,
+        groups: [
+          {
+            label: 'เพิ่มพิเศษ',
+            min_choices: 0,
+            max_choices: 1,
+            options: [
+              { label: 'ไข่ดาว', extra_price: '10.50', saleable: true },
+            ],
+          },
+        ],
       });
       await page.reload();
-      await expect(page.getByRole('img', { name: 'ข้าวไข่เจียว' })).toHaveJSProperty('naturalWidth', 1600);
+      await expect(
+        page.getByRole('img', { name: 'ข้าวไข่เจียว' }),
+      ).toHaveJSProperty('naturalWidth', 1600);
     }
     expect(unexpectedRequests).toEqual([]);
   });

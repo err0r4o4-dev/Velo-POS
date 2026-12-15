@@ -105,7 +105,11 @@ it('renders a storefront directory with one or more published shops', async () =
     await screen.findByRole('heading', { name: settings.name }),
   ).toBeVisible();
   expect(screen.getByText('ร้านปิดอยู่')).toBeVisible();
-  expect(screen.getAllByText('เปิดร้าน').some((element) => element.tagName !== 'BUTTON')).toBe(true);
+  expect(
+    screen
+      .getAllByText('เปิดร้าน')
+      .some((element) => element.tagName !== 'BUTTON'),
+  ).toBe(true);
   expect(screen.getByText('ปิดร้าน')).toBeVisible();
   expect(screen.getByRole('link', { name: settings.name })).toHaveAttribute(
     'href',
@@ -186,7 +190,11 @@ it.each([
       await screen.findByRole('heading', { level: 1, name: settings.name }),
     ).toBeVisible();
     expect(screen.getByText(settings.description)).toBeVisible();
-    expect(screen.getAllByText('เปิดร้าน').some((element) => element.tagName !== 'BUTTON')).toBe(true);
+    expect(
+      screen
+        .getAllByText('เปิดร้าน')
+        .some((element) => element.tagName !== 'BUTTON'),
+    ).toBe(true);
   } else {
     expect(
       screen.queryByRole('button', { name: 'เมนู' }),
@@ -815,12 +823,7 @@ describe('storefront reference layout', () => {
   );
 
   it.each([
-    [
-      false,
-      'ข้อมูลร้าน',
-      'เปิด 24 ชั่วโมงทุกวัน ไม่มีวันหยุด',
-      'ปิดร้าน',
-    ],
+    [false, 'ข้อมูลร้าน', 'เปิด 24 ชั่วโมงทุกวัน ไม่มีวันหยุด', 'ปิดร้าน'],
     [
       true,
       'Store info',
@@ -1030,9 +1033,7 @@ it('enriches a known pilot store with database rating, phone, hours and area-fre
     const info = screen.getByRole('tabpanel', { name: 'ข้อมูลร้าน' });
     expect(within(info).getByText('081-234-5601')).toBeVisible();
     expect(
-      within(info).getByText(
-        'ครัวตามสั่งผัดทีละจาน มีจานข้าวกับกับข้าวแยก',
-      ),
+      within(info).getByText('ครัวตามสั่งผัดทีละจาน มีจานข้าวกับกับข้าวแยก'),
     ).toBeVisible();
     expect(within(info).queryByText(/ในซอยกระทะ/)).toBeNull();
 

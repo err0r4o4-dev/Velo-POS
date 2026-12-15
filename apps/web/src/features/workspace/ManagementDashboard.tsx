@@ -920,7 +920,9 @@ function RestaurantHours({ user, org }: { user: string; org: string }) {
           <p>
             {data?.manual_mode
               ? `${t('organization.settingsOpeningManual')} · ${t(
-                  data.global_pause ? 'dashboard.paused' : 'dashboard.accepting',
+                  data.global_pause
+                    ? 'dashboard.paused'
+                    : 'dashboard.accepting',
                 )}`
               : hours?.length
                 ? hours

@@ -156,142 +156,145 @@ export function POSTerminalPage() {
       )}
       {hasCart && (
         <>
-      {!pos.shift && (
-        <p className="notice">
-          {t('pos.youMust')}{' '}
-          <Link to="/pos/shifts/open">{t('pos.openYourRegisterShift')}</Link>{' '}
-          {t('pos.beforeSelling')}
-        </p>
-      )}
-      <div className="pos-grid">
-        <Card className="product-panel">
-          <form
-            className="pos-search"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void scan();
-            }}
-          >
-            <label>
-              {t('pos.scanBarcode')}
-              <span
-                className="shortcut-badge"
-                title={t('pos.pressF2ToFocusThisField')}
+          {!pos.shift && (
+            <p className="notice">
+              {t('pos.youMust')}{' '}
+              <Link to="/pos/shifts/open">
+                {t('pos.openYourRegisterShift')}
+              </Link>{' '}
+              {t('pos.beforeSelling')}
+            </p>
+          )}
+          <div className="pos-grid">
+            <Card className="product-panel">
+              <form
+                className="pos-search"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void scan();
+                }}
               >
-                F2
-              </span>
-              <input
-                ref={scanner}
-                aria-label={t('pos.scanBarcode')}
-                value={barcode}
-                onChange={(event) => setBarcode(event.target.value)}
-                placeholder={t('pos.scanAndPressEnter')}
-                autoComplete="off"
-                disabled={pos.busy}
-              />
-            </label>
-            <Button type="submit" disabled={pos.busy || !pos.shift}>
-              {t('pos.addByBarcode')}
-            </Button>
-          </form>
-          <form
-            className="pos-search"
-            onSubmit={(event) => {
-              event.preventDefault();
-              setSubmitted(search);
-            }}
-          >
-            <label>
-              {t('common.searchProducts')}
-              <input
-                aria-label={t('common.searchProducts')}
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder={t('pos.nameSku')}
-              />
-            </label>
-            <Button type="submit">{t('customers.search')}</Button>
-          </form>
-          <label>
-            {t('catalog.categories')}
-            <select
-              value={category}
-              onChange={(event) => setCategory(event.target.value)}
-            >
-              <option value="">{t('pos.allCategories')}</option>
-              {categories.data?.items.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <QueryFeedback
-            loading={products.isFetching || categories.isFetching}
-            error={products.error ?? categories.error}
-            retry={() => {
-              void products.refetch();
-              void categories.refetch();
-            }}
-          />
-          <div className="pos-products">
-            {products.data?.items.map((item) => (
-              <article className="pos-product" key={item.variant_id}>
-                <h3>{item.product_name}</h3>
-                <p>
-                  {item.variant_name} · {item.sku}
-                </p>
-                <strong>
-                  {moneyText(item.unit_price)} {t('pos.thb')} {item.unit}
-                </strong>
-                <small>
-                  {item.stock_policy !== 'MENU_ONLY' && (
-                    <>
-                      {t('pos.available')} {item.available ?? '—'} ·{' '}
-                    </>
-                  )}
-                  {item.product_status}/{item.variant_status}
-                </small>
-                <Button
-                  disabled={
-                    pos.busy ||
-                    invalidCartPolicy ||
-                    !pos.shift ||
-                    !item.saleable ||
-                    (!!pos.cart &&
-                      pos.cart.stock_policy !== item.stock_policy) ||
-                    !isKnownStockPolicy(item.stock_policy) ||
-                    (item.stock_policy !== 'MENU_ONLY' &&
-                      (exactDecimal(item.available ?? '', 3) ?? 0n) <= 0n)
-                  }
-                  onClick={() => void add(item)}
-                >
-                  {t('pos.add')} {item.sku}
+                <label>
+                  {t('pos.scanBarcode')}
+                  <span
+                    className="shortcut-badge"
+                    title={t('pos.pressF2ToFocusThisField')}
+                  >
+                    F2
+                  </span>
+                  <input
+                    ref={scanner}
+                    aria-label={t('pos.scanBarcode')}
+                    value={barcode}
+                    onChange={(event) => setBarcode(event.target.value)}
+                    placeholder={t('pos.scanAndPressEnter')}
+                    autoComplete="off"
+                    disabled={pos.busy}
+                  />
+                </label>
+                <Button type="submit" disabled={pos.busy || !pos.shift}>
+                  {t('pos.addByBarcode')}
                 </Button>
-              </article>
-            ))}
+              </form>
+              <form
+                className="pos-search"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  setSubmitted(search);
+                }}
+              >
+                <label>
+                  {t('common.searchProducts')}
+                  <input
+                    aria-label={t('common.searchProducts')}
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder={t('pos.nameSku')}
+                  />
+                </label>
+                <Button type="submit">{t('customers.search')}</Button>
+              </form>
+              <label>
+                {t('catalog.categories')}
+                <select
+                  value={category}
+                  onChange={(event) => setCategory(event.target.value)}
+                >
+                  <option value="">{t('pos.allCategories')}</option>
+                  {categories.data?.items.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <QueryFeedback
+                loading={products.isFetching || categories.isFetching}
+                error={products.error ?? categories.error}
+                retry={() => {
+                  void products.refetch();
+                  void categories.refetch();
+                }}
+              />
+              <div className="pos-products">
+                {products.data?.items.map((item) => (
+                  <article className="pos-product" key={item.variant_id}>
+                    <h3>{item.product_name}</h3>
+                    <p>
+                      {item.variant_name} · {item.sku}
+                    </p>
+                    <strong>
+                      {moneyText(item.unit_price)} {t('pos.thb')} {item.unit}
+                    </strong>
+                    <small>
+                      {item.stock_policy !== 'MENU_ONLY' && (
+                        <>
+                          {t('pos.available')} {item.available ?? '—'} ·{' '}
+                        </>
+                      )}
+                      {item.product_status}/{item.variant_status}
+                    </small>
+                    <Button
+                      disabled={
+                        pos.busy ||
+                        invalidCartPolicy ||
+                        !pos.shift ||
+                        !item.saleable ||
+                        (!!pos.cart &&
+                          pos.cart.stock_policy !== item.stock_policy) ||
+                        !isKnownStockPolicy(item.stock_policy) ||
+                        (item.stock_policy !== 'MENU_ONLY' &&
+                          (exactDecimal(item.available ?? '', 3) ?? 0n) <= 0n)
+                      }
+                      onClick={() => void add(item)}
+                    >
+                      {t('pos.add')} {item.sku}
+                    </Button>
+                  </article>
+                ))}
+              </div>
+              {products.data?.total === 0 && <p>{t('pos.noProductsFound')}</p>}
+              <p>
+                {t('pos.showing')} {products.data?.items.length ?? 0}{' '}
+                {t('pos.of')} {products.data?.total ?? 0}{' '}
+                {t('pos.itemsUseSearchToNarrowResults')}
+              </p>
+            </Card>
+            <Card className="cart-panel">
+              <CartPanel />
+              <Button
+                disabled={
+                  !pos.cart?.items.length ||
+                  !pos.shift ||
+                  pos.busy ||
+                  invalidCartPolicy
+                }
+                onClick={() => navigate('/pos/checkout')}
+              >
+                {t('pos.goToCheckout')}
+              </Button>
+            </Card>
           </div>
-          {products.data?.total === 0 && <p>{t('pos.noProductsFound')}</p>}
-          <p>
-            {t('pos.showing')} {products.data?.items.length ?? 0} {t('pos.of')}{' '}
-            {products.data?.total ?? 0} {t('pos.itemsUseSearchToNarrowResults')}
-          </p>
-        </Card>
-        <Card className="cart-panel">
-          <CartPanel />
-          <Button
-            disabled={
-              !pos.cart?.items.length ||
-              !pos.shift ||
-              pos.busy ||
-              invalidCartPolicy
-            }
-            onClick={() => navigate('/pos/checkout')}
-          >
-            {t('pos.goToCheckout')}
-          </Button>
-        </Card>
-      </div>
         </>
       )}
     </>

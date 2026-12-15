@@ -616,9 +616,9 @@ function ProductEditor({
         {
           ...value,
           ...(!initial && {
-              variants: [
-                { ...variant, sku: menuCode.current, unit_id: undefined },
-              ],
+            variants: [
+              { ...variant, sku: menuCode.current, unit_id: undefined },
+            ],
           }),
           ...(imagePreview && { menu_image: imagePreview.split(',')[1] }),
         },
@@ -733,49 +733,53 @@ function ProductEditor({
                   />
                 </label>
               )}
-                <div className="tenant-field">
-                  <label className="tenant-field">
-                    {t('catalog.foodPhoto')}
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      disabled={busy || preparingImage}
-                      aria-invalid={!!imageError}
-                      aria-describedby={photoHintID}
-                      onChange={(event) => {
-                        const input = event.currentTarget;
-                        const file = input.files?.[0];
-                        input.value = '';
-                        if (file) void selectPhoto(file);
-                      }}
-                    />
-                  </label>
-                  <small id={photoHintID}>{t('catalog.foodPhotoHint')}</small>
-                  {preparingImage && (
-                    <p role="status">{t('catalog.preparingFoodPhoto')}</p>
-                  )}
-                  {imageError && <CatalogError error={imageError} />}
-                  {displayedPhoto && (
-                    <img
-                      className="menu-food-photo-preview"
-                      src={displayedPhoto}
-                      alt={t('catalog.foodPhotoPreview')}
-                    />
-                  )}
-                  {(imagePreview || imageError) && (
-                    <Button
-                      className="button-secondary"
-                      disabled={busy}
-                      onClick={() => {
-                        setImagePreview('');
-                        setImageError('');
-                      }}
-                    >
-                      {t(initial ? 'catalog.discardFoodPhoto' : 'catalog.removeFoodPhoto')}
-                    </Button>
-                  )}
-                </div>
+              <div className="tenant-field">
+                <label className="tenant-field">
+                  {t('catalog.foodPhoto')}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={busy || preparingImage}
+                    aria-invalid={!!imageError}
+                    aria-describedby={photoHintID}
+                    onChange={(event) => {
+                      const input = event.currentTarget;
+                      const file = input.files?.[0];
+                      input.value = '';
+                      if (file) void selectPhoto(file);
+                    }}
+                  />
+                </label>
+                <small id={photoHintID}>{t('catalog.foodPhotoHint')}</small>
+                {preparingImage && (
+                  <p role="status">{t('catalog.preparingFoodPhoto')}</p>
+                )}
+                {imageError && <CatalogError error={imageError} />}
+                {displayedPhoto && (
+                  <img
+                    className="menu-food-photo-preview"
+                    src={displayedPhoto}
+                    alt={t('catalog.foodPhotoPreview')}
+                  />
+                )}
+                {(imagePreview || imageError) && (
+                  <Button
+                    className="button-secondary"
+                    disabled={busy}
+                    onClick={() => {
+                      setImagePreview('');
+                      setImageError('');
+                    }}
+                  >
+                    {t(
+                      initial
+                        ? 'catalog.discardFoodPhoto'
+                        : 'catalog.removeFoodPhoto',
+                    )}
+                  </Button>
+                )}
               </div>
+            </div>
           </fieldset>
           {!initial && canSetToppings && (
             <fieldset
